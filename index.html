@@ -5177,6 +5177,22 @@
         names.get(key).push({ post, series });
       });
 
+      // 1화 제목에 숫자가 없으면 단편으로 저장되기도 한다. 같은 작가의 시리즈명과
+      // 제목이 똑같은 글은 그 시리즈에 넣는다.
+      const placed = new Map();
+      names.forEach((items, key) => items.forEach((item) => placed.set(item.post, key)));
+      publicPosts().forEach((post) => {
+        const key = normalizeSeriesKey(normalize(post["제목"]).replace(/^\[[^\]]+\]\s*/, ""));
+        const home = names.get(key);
+        const current = placed.get(post);
+        if (!home || current === key || (current && names.get(current).length > 1)) return;
+        const series = seriesInfo(post);
+        const item = { post, series: series.isSeries ? series : { isSeries: true, name: "", volume: "", status: "" } };
+        if (splitByAuthor([...home, item]).every((bucket) => bucket.items.length === 1 || !bucket.items.includes(item))) return;
+        if (current) names.delete(current);
+        home.push(item);
+      });
+
       state.seriesStats = new Map();
       state.seriesGroups = new Map();
       names.forEach((items, nameKey) => splitByAuthor(items).forEach((bucket) => {

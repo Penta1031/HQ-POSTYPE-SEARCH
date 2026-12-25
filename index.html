@@ -4025,6 +4025,40 @@
         grid-template-columns: 1fr;
       }
     }
+    /* 시리즈 카드와 회차 목록 */
+    .series-card { cursor: pointer; }
+    .post-card.series-card::after { content: "›"; font-size: 20px; line-height: 1; }
+    .series-card button.title {
+      display: block; width: 100%; padding: 0; border: 0; background: none;
+      font-family: inherit; text-align: left; cursor: pointer;
+    }
+    .series-card .library-actions { justify-content: space-between; }
+    .series-latest { min-width: 0; color: #8a929d; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+    .series-open {
+      flex: 0 0 auto; min-height: 36px; padding: 0 14px; border: 1px solid #3a3a3d; border-radius: 12px;
+      background: #17171a; color: #e8e9ec; font: inherit; font-size: 12px; cursor: pointer;
+    }
+    .series-card button:focus-visible, .episode a:focus-visible, .series-order:focus-visible { outline: 2px solid #ff5a5a; outline-offset: 3px; }
+    #seriesModal .modal-card { padding-top: 0; }
+    #seriesModal .modal-head { position: sticky; top: 0; z-index: 1; margin: 0 -18px; padding: 18px 18px 12px; background: inherit; }
+    #seriesModal .modal-close { min-width: 40px; min-height: 40px; margin: -8px -8px 0 0; }
+    .series-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 6px; color: #8a929d; font-size: 12px; }
+    .series-order { flex: 0 0 auto; min-height: 36px; border: 0; background: none; color: #c3c7cd; font: inherit; font-size: 12px; cursor: pointer; }
+    .episode-list { margin: 0; padding: 0; list-style: none; }
+    .episode { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid #24262b; }
+    .episode-number { color: #747d89; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .episode a { display: block; color: #eef0f3; font-size: 14px; line-height: 1.45; text-decoration: none; overflow-wrap: anywhere; }
+    .episode a:hover { color: #ff8080; }
+    .episode.is-read a { color: #9aa3ad; }
+    .episode-meta { margin: 3px 0 0; color: #8a929d; font-size: 11.5px; }
+    .episode .library-actions { margin: 0; gap: 5px; }
+    .episode .edit-button { display: none; }
+    body.admin-on .episode .edit-button { display: inline-flex; }
+    @media (max-width: 430px) {
+      .episode { grid-template-columns: 22px minmax(0, 1fr); align-items: start; }
+      .episode-number { line-height: 20px; }
+      .episode .library-actions { grid-column: 2; justify-content: flex-start; }
+    }
   </style>
 </head>
 <body>
@@ -4374,6 +4408,20 @@
     </section>
   </div>
 
+  <div class="modal" id="seriesModal" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="seriesModalTitle">
+      <div class="modal-head">
+        <h2 id="seriesModalTitle">회차 목록</h2>
+        <button class="modal-close" id="seriesModalClose" type="button" aria-label="닫기">×</button>
+      </div>
+      <div class="series-summary">
+        <span id="seriesModalMeta"></span>
+        <button class="series-order" id="seriesModalOrder" type="button">최신 회차부터</button>
+      </div>
+      <ol class="episode-list" id="seriesModalList"></ol>
+    </section>
+  </div>
+
   <div class="modal" id="libraryModal" hidden>
     <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="libraryTitle">
       <div class="modal-head">
@@ -4685,6 +4733,10 @@
       adminVisiblePosts: [],
       adminBulkValues: new Set(),
       seriesStats: new Map(),
+      seriesGroups: new Map(),
+      openSeriesKey: "",
+      openSeriesNewestFirst: false,
+      openSeriesTrigger: null,
       authors: [],
       authorToken: "",
       authorProfile: null,
@@ -4839,6 +4891,12 @@
       authorIssuedKeyValue: $("#authorIssuedKeyValue"),
       authorIssuedKeyVisibility: $("#authorIssuedKeyVisibility"),
       authorIssuedKeyCopy: $("#authorIssuedKeyCopy"),
+      seriesModal: $("#seriesModal"),
+      seriesModalTitle: $("#seriesModalTitle"),
+      seriesModalMeta: $("#seriesModalMeta"),
+      seriesModalOrder: $("#seriesModalOrder"),
+      seriesModalList: $("#seriesModalList"),
+      seriesModalClose: $("#seriesModalClose"),
       libraryModal: $("#libraryModal"),
       libraryTitle: $("#libraryTitle"),
       libraryClose: $("#libraryClose"),
@@ -5054,14 +5112,49 @@
       };
     }
 
+    // 회차 목록은 발행일순. 같은 날 올라온 글만 회차 숫자로 정렬한다.
     function compareSeriesPost(a, b) {
-      const av = parseSeriesNumber(a.series.volume);
-      const bv = parseSeriesNumber(b.series.volume);
-      if (av && bv && av !== bv) return av - bv;
       const ad = Date.parse(normalize(a.post["날짜"])) || 0;
       const bd = Date.parse(normalize(b.post["날짜"])) || 0;
       if (ad !== bd) return ad - bd;
-      return normalize(a.post["제목"]).localeCompare(normalize(b.post["제목"]), "ko");
+      const volumeDiff = parseSeriesNumber(a.series.volume) - parseSeriesNumber(b.series.volume);
+      if (volumeDiff) return volumeDiff;
+      return normalize(a.post["제목"]).localeCompare(normalize(b.post["제목"]), "ko", { numeric: true });
+    }
+
+    function postChannel(post) {
+      try {
+        const url = new URL(normalize(post["링크"]));
+        const handle = url.pathname.match(/^\/@([^/]+)/);
+        if (handle) return handle[1].toLowerCase();
+        const host = url.hostname.match(/^(.+)\.postype\.com$/);
+        return host && host[1] !== "www" ? host[1].toLowerCase() : "";
+      } catch (_) {
+        return "";
+      }
+    }
+
+    // 시리즈명이 같아도 작가가 다르면 다른 작품이다. 작가명을 바꾼 경우는
+    // 포스타입 채널이 같으면 같은 작가로 본다.
+    function splitByAuthor(items) {
+      const buckets = [];
+      items.forEach((item) => {
+        const ids = new Set([
+          postChannel(item.post) && `@${postChannel(item.post)}`,
+          normalizeSeriesKey(item.post["작가"])
+        ].filter(Boolean));
+        const matched = buckets.filter((bucket) => [...ids].some((id) => bucket.ids.has(id)));
+        const target = matched[0] || { ids: new Set(), items: [] };
+        if (!matched.length) buckets.push(target);
+        matched.slice(1).forEach((bucket) => {
+          bucket.ids.forEach((id) => target.ids.add(id));
+          target.items.push(...bucket.items);
+          buckets.splice(buckets.indexOf(bucket), 1);
+        });
+        ids.forEach((id) => target.ids.add(id));
+        target.items.push(item);
+      });
+      return buckets;
     }
 
     function isPublicPost(post) {
@@ -5074,27 +5167,36 @@
     }
 
     function updateSeriesStats() {
-      const groups = new Map();
+      const names = new Map();
       publicPosts().forEach((post) => {
         const series = seriesInfo(post);
         if (!series.isSeries) return;
         const key = normalizeSeriesKey(series.name || normalize(post["제목"]));
         if (!key) return;
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push({ post, series });
+        if (!names.has(key)) names.set(key, []);
+        names.get(key).push({ post, series });
       });
 
       state.seriesStats = new Map();
-      groups.forEach((items, key) => {
-        const sorted = items.slice().sort(compareSeriesPost);
+      state.seriesGroups = new Map();
+      names.forEach((items, nameKey) => splitByAuthor(items).forEach((bucket) => {
+        const key = `${nameKey}::${[...bucket.ids].sort()[0] || ""}`;
+        const sorted = bucket.items.sort(compareSeriesPost);
         const maxVolume = Math.max(...sorted.map((item) => parseSeriesNumber(item.series.volume)), 0);
         const total = Math.max(maxVolume, sorted.length);
         const status = sorted.some((item) => item.series.status === "완결") ? "완결" : "연재중";
+        const named = sorted.slice().reverse().find((item) => item.series.name);
+        state.seriesGroups.set(key, {
+          key,
+          status,
+          name: named ? named.series.name : normalize(sorted[0].post["제목"]),
+          posts: sorted.map((item) => item.post)
+        });
         sorted.forEach((item, index) => {
           const current = parseSeriesNumber(item.series.volume) || index + 1;
           state.seriesStats.set(item.post, { key, current, total, status });
         });
-      });
+      }));
     }
 
     function seriesStatusText(post, series) {
@@ -5400,8 +5502,15 @@
     async function loadSupabase() {
       const table = encodeURIComponent(CONFIG.SUPABASE_PUBLIC_VIEW || "postype_archive_public");
       const reviewFilter = CONFIG.SHOW_UNREVIEWED_POSTS === false ? "&admin_reviewed=eq.true" : "";
-      const query = `${table}?select=*${reviewFilter}&order=published_date.desc.nullslast,title.asc`;
-      const rows = await requestSupabase(query, { headers: supabaseHeaders() });
+      // Supabase는 한 번에 최대 1,000행만 돌려주므로 끝까지 나눠 읽는다.
+      const pageSize = 1000;
+      const rows = [];
+      for (let offset = 0; ; offset += pageSize) {
+        const query = `${table}?select=*${reviewFilter}&order=published_date.desc.nullslast,title.asc,id.asc&limit=${pageSize}&offset=${offset}`;
+        const page = await requestSupabase(query, { headers: supabaseHeaders() });
+        rows.push(...page);
+        if (page.length < pageSize) break;
+      }
       return rows.map(rowToPost).filter((post) => normalize(post["제목"]) || normalize(post["링크"]));
     }
 
@@ -6517,9 +6626,130 @@
         renderAdminList();
         return;
       }
-      posts.forEach((post) => els.list.appendChild(renderPost(post)));
+      const shownSeries = new Set();
+      posts.forEach((post) => {
+        // 북마크는 회차마다 따로 저장되므로 묶지 않고 그대로 보여준다.
+        const stats = state.sort === "bookmarked" ? null : state.seriesStats.get(post);
+        const group = stats && state.seriesGroups.get(stats.key);
+        if (!group || group.posts.length < 2) {
+          els.list.appendChild(renderPost(post));
+          return;
+        }
+        if (shownSeries.has(group.key)) return;
+        shownSeries.add(group.key);
+        els.list.appendChild(renderSeriesCard(group));
+      });
       updateFilterVisibility();
       renderAdminList();
+      if (!els.seriesModal.hidden) renderSeriesModal();
+    }
+
+    function seriesPriceLabel(posts) {
+      const paid = posts.filter((post) => truthyMark(post["유료"])).length;
+      return !paid ? "무료" : paid === posts.length ? "유료" : "부분유료";
+    }
+
+    function renderSeriesCard(group) {
+      const node = els.template.content.firstElementChild.cloneNode(true);
+      const badges = node.querySelector(".badges");
+      const tagRow = node.querySelector(".tag-row");
+      const latest = group.posts[group.posts.length - 1];
+      const adult = group.posts.some((post) => truthyMark(post["성인"]));
+      const price = seriesPriceLabel(group.posts);
+
+      node.classList.add("series-card");
+      node.dataset.series = group.key;
+      const title = document.createElement("button");
+      title.className = "title";
+      title.type = "button";
+      title.textContent = group.name || "제목 없음";
+      node.querySelector(".title").replaceWith(title);
+      node.querySelector(".meta").textContent = [latest["날짜"], latest["작가"]].map(normalize).filter(Boolean).join(" · ");
+
+      badges.appendChild(makeBadge(group.status, `run-status ${group.status === "완결" ? "complete" : "ongoing"}`));
+      badges.appendChild(makeBadge(`시리즈 ${group.posts.length}개`, "category"));
+      [...new Set(group.posts.map(postCategory))].forEach((category) => badges.appendChild(makeBadge(category, "category")));
+      badges.appendChild(makeBadge(adult ? "성인 포함" : "전연령", adult ? "age adult" : "age"));
+      badges.appendChild(makeBadge(price, price === "무료" ? "price free" : "price paid"));
+
+      const tags = new Set();
+      PUBLIC_TAG_GROUPS.forEach((name) => {
+        group.posts.forEach((post) => splitTags(post[name]).forEach((tag) => tags.add(tag)));
+      });
+      tags.forEach((tag) => tagRow.appendChild(makeTag(tag)));
+
+      const latestLine = document.createElement("span");
+      latestLine.className = "series-latest";
+      latestLine.textContent = `최근 회차: ${normalize(latest["제목"])}`;
+      const open = document.createElement("button");
+      open.className = "series-open";
+      open.type = "button";
+      open.textContent = "회차 목록";
+      open.setAttribute("aria-label", `${group.name} 회차 목록`);
+      node.querySelector(".library-actions").replaceChildren(latestLine, open);
+      node.addEventListener("click", () => openSeriesModal(group.key, open));
+      return node;
+    }
+
+    function openSeriesModal(key, trigger) {
+      state.openSeriesKey = key;
+      state.openSeriesNewestFirst = false;
+      state.openSeriesTrigger = trigger;
+      els.seriesModal.hidden = false;
+      renderSeriesModal();
+      els.seriesModal.querySelector(".modal-card").scrollTop = 0;
+      els.seriesModalClose.focus();
+    }
+
+    function closeSeriesModal() {
+      els.seriesModal.hidden = true;
+      state.openSeriesKey = "";
+      if (state.openSeriesTrigger && state.openSeriesTrigger.isConnected) state.openSeriesTrigger.focus();
+      state.openSeriesTrigger = null;
+    }
+
+    function renderSeriesModal() {
+      const group = state.seriesGroups.get(state.openSeriesKey);
+      if (!group) return closeSeriesModal();
+      const latest = group.posts[group.posts.length - 1];
+      els.seriesModalTitle.textContent = group.name;
+      els.seriesModalMeta.textContent = [normalize(latest["작가"]), group.status, `${group.posts.length}개`].filter(Boolean).join(" · ");
+      els.seriesModalOrder.textContent = state.openSeriesNewestFirst ? "첫 회차부터" : "최신 회차부터";
+      const rows = group.posts.map((post, index) => renderEpisode(post, index + 1));
+      els.seriesModalList.replaceChildren(...(state.openSeriesNewestFirst ? rows.reverse() : rows));
+    }
+
+    function renderEpisode(post, number) {
+      // 회차 카드의 메모, 발췌, 북마크 동작을 그대로 쓴다.
+      const card = renderPost(post);
+      const item = document.createElement("li");
+      item.className = "episode";
+      const entry = state.library[postKey(post)] || {};
+      const read = Boolean(entry.openedAt || entry.read);
+      item.classList.toggle("is-read", read);
+      const count = document.createElement("span");
+      count.className = "episode-number";
+      count.textContent = String(number).padStart(2, "0");
+      const body = document.createElement("div");
+      const link = card.querySelector(".title");
+      link.className = "";
+      const meta = document.createElement("p");
+      meta.className = "episode-meta";
+      const describe = (isRead) => [
+        normalize(post["날짜"]), priceLabel(post), truthyMark(post["성인"]) ? "성인" : "", isRead ? "읽음" : ""
+      ].filter(Boolean).join(" · ");
+      meta.textContent = describe(read);
+      link.addEventListener("click", () => {
+        item.classList.add("is-read");
+        meta.textContent = describe(true);
+      });
+      body.append(link, meta);
+      const actions = card.querySelector(".library-actions");
+      const edit = card.querySelector(".edit-button");
+      edit.addEventListener("click", closeSeriesModal);
+      actions.appendChild(edit);
+      item.append(count, body, actions);
+      return item;
     }
 
     function renderPost(post) {
@@ -8194,6 +8424,19 @@
       toggle.addEventListener("change", () => setAuthorSuggestionVisibility(toggle));
     });
     els.libraryClose.addEventListener("click", closeLibraryModal);
+    els.seriesModalClose.addEventListener("click", closeSeriesModal);
+    els.seriesModalOrder.addEventListener("click", () => {
+      state.openSeriesNewestFirst = !state.openSeriesNewestFirst;
+      renderSeriesModal();
+    });
+    els.seriesModal.addEventListener("click", (event) => {
+      if (event.target === els.seriesModal) closeSeriesModal();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || els.seriesModal.hidden) return;
+      if (!els.noteModal.hidden || !els.excerptModal.hidden) return;
+      closeSeriesModal();
+    });
     els.libraryModal.addEventListener("click", (event) => {
       if (event.target === els.libraryModal) closeLibraryModal();
     });

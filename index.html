@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="hq-postype-admin-build" content="view-search-stats-20260721-1">
   <title>혚쾌 포타 검색기</title>
+  <script>
+    // 저장된 화면 테마를 그리기 전에 적용한다.
+    try { document.documentElement.dataset.theme = localStorage.getItem("hq-postype-theme") === "dark" ? "dark" : "light"; } catch (_) { document.documentElement.dataset.theme = "light"; }
+  </script>
   <style>
     :root {
       color-scheme: dark;
@@ -4060,6 +4064,157 @@
       .episode .library-actions { grid-column: 2; justify-content: flex-start; }
     }
   </style>
+  <style>
+    /* 공개 화면 디자인. 관리자 모드(admin-on)는 기존 화면을 그대로 쓴다. */
+    html[data-theme] body:not(.admin-on) {
+      --bg: #fafafa; --panel: #ffffff; --panel-2: #f2f2f3; --text: #1b1b1d; --soft: #3c3c40;
+      --muted: #66666c; --line: #e3e3e6; --line-2: #cfcfd4; --accent: #c80000; --accent-ink: #ffffff;
+      --good: #18713c; --warn: #855500;
+      color-scheme: light; background: var(--bg); color: var(--text);
+    }
+    html[data-theme="dark"] body:not(.admin-on) {
+      --bg: #0c0c0d; --panel: #151517; --panel-2: #212124; --text: #f3f3f4; --soft: #d2d2d6;
+      --muted: #a0a0a7; --line: #2a2a2e; --line-2: #404046; --accent: #ff6b6b; --accent-ink: #1a0000;
+      --good: #6fd696; --warn: #f0bd5a;
+      color-scheme: dark;
+    }
+    html[data-theme="light"]:not(:has(body.admin-on)) { background: #fafafa; }
+
+    body:not(.admin-on) .shell { width: 100%; max-width: 880px; padding: 0 20px 48px; }
+    body:not(.admin-on) .topbar { padding: 28px 0 20px; }
+    body:not(.admin-on) .brand { align-items: center; }
+    body:not(.admin-on) h1 { color: var(--text); font-size: 25px; font-weight: 800; letter-spacing: -.035em; }
+    body:not(.admin-on) .brand-actions { gap: 4px; }
+    body:not(.admin-on) .brand-actions .button { min-width: 40px; min-height: 40px; border-color: transparent; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; }
+    body:not(.admin-on) .brand-actions .button:hover { background: var(--panel-2); color: var(--text); }
+
+    body:not(.admin-on) .layout { gap: 28px; margin-top: 0; }
+    body:not(.admin-on) .filters { grid-template-columns: minmax(0, 1fr) auto; gap: 0; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+    body:not(.admin-on) .search { grid-column: 1 / -1; height: 46px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--panel); }
+    body:not(.admin-on) .search:focus-within { border-color: var(--accent); }
+    body:not(.admin-on) .search::before { color: var(--muted); }
+    body:not(.admin-on) .search input { background: transparent; color: var(--text); font-size: 16px; font-weight: 500; }
+    body:not(.admin-on) .search input::placeholder { color: var(--muted); }
+    #quickFilterMount { grid-column: 1 / -1; padding: 12px 0 8px; }
+    body.admin-on #quickFilterMount, body.admin-on .filter-reset { display: none; }
+    body:not(.admin-on) .filter-group { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: baseline; gap: 4px; margin: 0; padding: 5px 0; border: 0; }
+    body:not(.admin-on) .filter-group.is-hidden { display: none; }
+    body:not(.admin-on) .filter-group .label { margin: 0; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+    body:not(.admin-on) .chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: none; overflow: visible; }
+    body:not(.admin-on) .chip { min-height: 34px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--panel-2); color: var(--soft); font-size: 12.5px; font-weight: 600; }
+    body:not(.admin-on) .chip.active { background: var(--accent); color: var(--accent-ink); }
+    body:not(.admin-on) .filter-title { justify-content: flex-start; gap: 8px; height: 44px; margin-bottom: -10px; padding: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
+    body:not(.admin-on) .filter-title:only-of-type { grid-column: 1 / -1; }
+    body:not(.admin-on) .filter-title strong { color: var(--text); font-size: 13px; font-weight: 700; }
+    body:not(.admin-on) .filter-title span { color: var(--muted); font-size: 12.5px; font-weight: 500; }
+    body:not(.admin-on) .filter-reset { height: 44px; margin-bottom: -10px; padding: 0 0 0 16px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--accent); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    body:not(.admin-on) .filter-reset[hidden] { display: block; visibility: hidden; }
+    body:not(.admin-on) #filterBody { grid-column: 1 / -1; margin-top: 14px; padding: 6px 0 0; border: 0; border-radius: 0; background: transparent; }
+
+    body:not(.admin-on) .content { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
+    body:not(.admin-on) .content > * { grid-column: 1 / -1; }
+    body:not(.admin-on) .list-toolbar { grid-column: 1; min-height: 40px; margin: 0; padding: 0; flex-wrap: wrap; gap: 6px 12px; }
+    body:not(.admin-on) #totalCount { color: var(--text); font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    body:not(.admin-on) .sort-pills { gap: 0; margin-left: -9px; justify-content: flex-start; }
+    body:not(.admin-on) .sort-pill { min-height: 36px; padding: 0 9px; border: 0; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+    body:not(.admin-on) .sort-pill.active { background: transparent; color: var(--accent); }
+    body:not(.admin-on) .random-dock { position: relative; inset: auto; grid-column: 2; grid-row: 1; z-index: 5; }
+    body:not(.admin-on) .random-toggle { min-height: 38px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--panel); color: var(--text); font-size: 12.5px; font-weight: 700; box-shadow: none; }
+    body:not(.admin-on) .random-toggle:hover { border-color: var(--accent); background: var(--panel); color: var(--accent); }
+    body:not(.admin-on) .random-panel { position: absolute; top: calc(100% + 6px); right: 0; bottom: auto; width: max-content; padding: 6px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--panel); box-shadow: 0 8px 24px rgba(0, 0, 0, .14); }
+    body:not(.admin-on) .random-panel button { min-height: 40px; border: 0; background: transparent; color: var(--text); font-size: 13px; }
+    body:not(.admin-on) .random-panel button:hover { background: var(--panel-2); }
+    body:not(.admin-on) .status { padding: 4px 0; border: 0; background: transparent; color: var(--muted); }
+    body:not(.admin-on) .status:empty { display: none; }
+    body:not(.admin-on) .empty { grid-column: 1 / -1; border-color: var(--line-2); background: transparent; color: var(--muted); }
+
+    body:not(.admin-on) .post-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; margin-top: 12px; }
+    body:not(.admin-on) .post-card { display: flex; flex-direction: column; padding: 18px 18px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+    body:not(.admin-on) .post-card:hover { border-color: var(--line-2); background: var(--panel); transform: none; }
+    body:not(.admin-on) .post-card::after { content: none; }
+    body:not(.admin-on) .post-head { display: grid; gap: 10px; }
+    body:not(.admin-on) .badges { order: 0; }
+    body:not(.admin-on) .title { color: var(--text); font-size: 17px; font-weight: 700; line-height: 1.4; letter-spacing: -.025em; }
+    body:not(.admin-on) .title:hover { color: var(--accent); }
+    body:not(.admin-on) .meta { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; font-weight: 500; }
+    body:not(.admin-on) .series-line { color: var(--muted); font-size: 12.5px; font-weight: 500; }
+    body:not(.admin-on) .series-line::before { background: var(--panel-2); color: var(--soft); }
+    body:not(.admin-on) .badge,
+    body:not(.admin-on) .badge.run-status,
+    body:not(.admin-on) .badge.category { min-height: 24px; padding: 3px 8px; border: 0 !important; border-radius: 5px; background: var(--panel-2) !important; color: var(--soft) !important; font-size: 11.5px; font-weight: 600; }
+    body:not(.admin-on) .badge.run-status.complete { color: var(--good) !important; }
+    body:not(.admin-on) .badge.age.adult { color: var(--accent) !important; }
+    body:not(.admin-on) .badge.price.paid { color: var(--warn) !important; }
+    body:not(.admin-on) .tag-row { gap: 2px 8px; margin-top: 10px; }
+    body:not(.admin-on) .tag, body:not(.admin-on) .tag.spoiler { min-height: 0; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 500; }
+    body:not(.admin-on) .tag::before { content: "#"; }
+    body:not(.admin-on) .ending-reveal { min-height: 24px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+    body:not(.admin-on) .library-actions { margin-top: auto; gap: 2px; }
+    body:not(.admin-on) .post-card > .library-actions { min-height: 44px; margin-right: -9px; padding-top: 6px; }
+    body:not(.admin-on) .post-tool-action { width: 38px; min-height: 38px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
+    body:not(.admin-on) .post-tool-action:hover { background: var(--panel-2); color: var(--text); }
+    body:not(.admin-on) .bookmark-action.active { background: transparent; color: var(--accent); }
+    body:not(.admin-on) .post-tool-action.note-action.active svg { color: var(--accent); }
+    body:not(.admin-on) .series-latest { overflow: hidden; color: var(--muted); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+    body:not(.admin-on) .series-open { min-height: 38px; padding: 0 9px; border: 0; background: transparent; color: var(--accent); font-size: 13px; font-weight: 700; }
+    .load-more { min-height: 48px; margin-top: 16px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--panel); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .load-more:hover { border-color: var(--accent); }
+    body.admin-on .load-more, .load-more[hidden] { display: none; }
+
+    .site-footer { margin-top: 40px; }
+    body.admin-on .site-footer { display: none; }
+    .site-footer > p { margin: 14px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+    body:not(.admin-on) .contact-panel { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
+    body:not(.admin-on) .contact-panel summary { height: 46px; padding: 0; color: var(--text); font-size: 13px; font-weight: 700; }
+    body:not(.admin-on) .contact-body { padding: 0 0 14px; border: 0; color: var(--muted); }
+    body:not(.admin-on) .contact-body a { color: var(--text); }
+
+    body:not(.admin-on) .modal, body:not(.admin-on) .random-result { background: rgba(0, 0, 0, .5); backdrop-filter: none; }
+    body:not(.admin-on) .modal:not(#excerptModal) .modal-card, body:not(.admin-on) .random-result-card { border-color: var(--line); border-radius: 14px; background: var(--panel); color: var(--text); box-shadow: 0 16px 48px rgba(0, 0, 0, .22); }
+    body:not(.admin-on) .modal:not(#excerptModal) .modal-head h2, body:not(.admin-on) .random-result-head h2 { color: var(--text); font-weight: 700; }
+    body:not(.admin-on) .modal-note, body:not(.admin-on) .random-result-meta, body:not(.admin-on) .modal:not(#excerptModal) .label { color: var(--muted); }
+    body:not(.admin-on) .modal:not(#excerptModal) .modal-close, body:not(.admin-on) .random-result-close { border: 0; background: transparent; color: var(--muted); }
+    body:not(.admin-on) .modal:not(#excerptModal) input, body:not(.admin-on) .modal:not(#excerptModal) select, body:not(.admin-on) .modal:not(#excerptModal) textarea, body:not(.admin-on) .author-selector summary { border-color: var(--line-2); border-radius: 8px; background: var(--panel); color: var(--text); }
+    body:not(.admin-on) .modal:not(#excerptModal) .button, body:not(.admin-on) .random-result .button { border-color: var(--line-2); border-radius: 8px; background: var(--panel); color: var(--text); font-weight: 700; }
+    body:not(.admin-on) .modal:not(#excerptModal) .button.primary, body:not(.admin-on) .random-result .button.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+    body:not(.admin-on) .library-item { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; padding: 12px 0; }
+    body:not(.admin-on) .library-item-title { color: var(--text); font-size: 14px; font-weight: 600; }
+    body:not(.admin-on) .library-item-meta { color: var(--muted); font-size: 12px; }
+    body:not(.admin-on) .library-item .library-action, body:not(.admin-on) .library-tab, body:not(.admin-on) .library-reset { border-color: var(--line-2) !important; border-radius: 6px; background: transparent; color: var(--soft) !important; }
+    body:not(.admin-on) .library-tab.active { border-color: var(--text) !important; background: var(--text); color: var(--panel) !important; }
+    body:not(.admin-on) .series-summary, body:not(.admin-on) .episode-meta, body:not(.admin-on) .episode-number { color: var(--muted); font-size: 12.5px; }
+    body:not(.admin-on) .series-order { color: var(--accent); font-size: 13px; font-weight: 700; }
+    body:not(.admin-on) .episode { border-color: var(--line); grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; }
+    body:not(.admin-on) .episode a { color: var(--text); font-weight: 600; }
+    body:not(.admin-on) .episode a:hover { color: var(--accent); }
+    body:not(.admin-on) .episode.is-read a { color: var(--muted); }
+    body:not(.admin-on) .episode .library-actions { grid-column: auto; gap: 0; margin-right: -9px; }
+    body:not(.admin-on) :is(button, a, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    @media (max-width: 560px) {
+      body:not(.admin-on) .shell { padding: 0 16px 40px; }
+      body:not(.admin-on) .topbar { padding: 20px 0 16px; }
+      body:not(.admin-on) h1 { font-size: 21px; }
+      body:not(.admin-on) .filters { padding: 14px; }
+      body:not(.admin-on) .filter-group { grid-template-columns: 66px minmax(0, 1fr); }
+      body:not(.admin-on) .post-card { padding: 16px 16px 6px; }
+      body:not(.admin-on) .episode .post-tool-action { width: 34px; }
+    }
+    body:not(.admin-on) .brand-actions .button svg { color: var(--muted); stroke: currentColor; opacity: 1; }
+    body:not(.admin-on) .post-card { transition: none; }
+    body:not(.admin-on) .badges .badge.age.adult, body:not(.admin-on) .badges .badge.price.paid, body:not(.admin-on) .badges .badge.price.free, body:not(.admin-on) .badges .badge.run-status.complete { background: var(--panel-2) !important; }
+    body:not(.admin-on) .random-dock .random-panel button { width: 100%; padding: 0 12px; border-radius: 6px; background: transparent; box-shadow: none; text-align: left; }
+    body:not(.admin-on) .random-dock .random-panel { gap: 0; }
+    body:not(.admin-on) .random-panel[hidden] { display: none; }
+    body:not(.admin-on) .library-tabs { padding: 0; border: 0; background: transparent; box-shadow: none; gap: 6px; }
+    @media (min-width: 700px) {
+      #quickFilterMount { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+      body:not(.admin-on) #quickFilterMount .filter-group { grid-column: auto; }
+    }
+    @media (max-width: 560px) {
+      body:not(.admin-on) #quickFilterMount .filter-group { padding: 3px 0; }
+    }
+  </style>
 </head>
 <body>
   <main class="shell">
@@ -4068,6 +4223,12 @@
         <h1>혚쾌 포타 검색기</h1>
         <div class="brand-actions">
           <button class="button top-library-button" id="libraryToggle" type="button">내 서재</button>
+          <button class="button lock-button" id="themeToggle" type="button" aria-label="어두운 화면으로" title="화면 밝기 바꾸기">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="8"></circle>
+              <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"></path>
+            </svg>
+          </button>
           <button class="button lock-button top-refresh-button" id="refreshDataButton" type="button" aria-label="새로고침" title="새로고침">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20 11a8 8 0 1 0-2.34 5.66"></path>
@@ -4274,23 +4435,15 @@
       </div>
     </section>
 
-            <details class="contact-panel panel">
-                <summary>문의 창구</summary>
-                <div class="contact-body">
-                    <div class="contact-links">
-                        <a href="https://x.com/Penta_1031" target="_blank" rel="noreferrer">트위터 @Penta_1031</a>
-                        <a href="https://asked.kr/Penta_1031" target="_blank" rel="noreferrer">에스크</a>
-                        <a href="https://curious.quizby.me/Penta_1031/m" target="_blank" rel="noreferrer">큐리어스</a>
-                    </div>
-                </div>
-            </details>
 
     <section class="layout">
       <aside class="filters panel collapsed">
         <label class="search">
-          <input id="searchInput" type="search" placeholder="제목 · 작가 검색">
+          <input id="searchInput" type="search" placeholder="제목 · 작가 검색" aria-label="제목 · 작가 검색">
         </label>
-        <button class="filter-title" id="filterToggle" type="button"><strong>필터</strong><span id="filterCaret">펼치기</span></button>
+        <div id="quickFilterMount"></div>
+        <button class="filter-title" id="filterToggle" type="button"><strong id="filterToggleLabel">장르 · 키워드 필터</strong><span id="filterCaret">펼치기</span></button>
+        <button class="filter-reset" id="filterReset" type="button" hidden>초기화</button>
         <div id="filterBody">
             <select id="sortSelect" hidden>
                 <option value="date-desc">최신순</option>
@@ -4312,13 +4465,6 @@
                     <button class="sort-pill" type="button" data-sort="bookmarked">북마크</button>
                 </div>
         </div>
-        <span id="visibleCount" hidden>0</span>
-        <div id="status" class="status">아카이브 데이터를 불러오는 중입니다.</div>
-        <div id="postList" class="post-list"></div>
-      </section>
-    </section>
-  </main>
-  <div class="admin-toast-stack" id="adminToastStack" aria-live="polite" aria-atomic="true"></div>
   <div class="random-dock">
     <button class="random-toggle" id="randomToggle" type="button">랜덤 추천</button>
     <div class="random-panel" id="randomPanel" hidden>
@@ -4326,6 +4472,27 @@
       <button type="button" id="randomAll">전체에서 추천</button>
     </div>
   </div>
+        <span id="visibleCount" hidden>0</span>
+        <div id="status" class="status">아카이브 데이터를 불러오는 중입니다.</div>
+        <div id="postList" class="post-list"></div>
+        <button class="load-more" id="loadMoreButton" type="button" hidden>더 보기</button>
+      </section>
+    </section>
+    <footer class="site-footer">
+            <details class="contact-panel panel">
+                <summary>문의 창구</summary>
+                <div class="contact-body">
+                    <div class="contact-links">
+                        <a href="https://x.com/Penta_1031" target="_blank" rel="noreferrer">트위터 @Penta_1031</a>
+                        <a href="https://asked.kr/Penta_1031" target="_blank" rel="noreferrer">에스크</a>
+                        <a href="https://curious.quizby.me/Penta_1031/m" target="_blank" rel="noreferrer">큐리어스</a>
+                    </div>
+                </div>
+            </details>
+      <p>작품의 권리는 원작자에게 있습니다. 글은 포스타입에서 읽어 주세요.</p>
+    </footer>
+  </main>
+  <div class="admin-toast-stack" id="adminToastStack" aria-live="polite" aria-atomic="true"></div>
 
   <div class="random-result" id="randomResult" hidden>
     <section class="random-result-card" role="dialog" aria-modal="true" aria-labelledby="randomResultTitle">
@@ -4664,6 +4831,9 @@
 
     const PUBLIC_FILTER_GROUPS = ["카테고리", "가격", "성인", "시리즈여부", "장르", "키워드", "스포일러"];
     const ADMIN_FILTER_GROUPS = ["노출상태", ...PUBLIC_FILTER_GROUPS];
+    // 검색창 아래에 항상 보이는 필터. 나머지는 접어 둔다.
+    const QUICK_FILTER_GROUPS = new Set(["카테고리", "가격", "성인", "시리즈여부"]);
+    const POSTS_PER_PAGE = 24;
     const PUBLIC_TAG_GROUPS = ["장르", "키워드"];
     const PUBLIC_HIDDEN_FILTER_GROUPS = new Set(["공", "수"]);
     const FILTER_LABELS = {
@@ -4734,6 +4904,8 @@
       adminBulkValues: new Set(),
       seriesStats: new Map(),
       seriesGroups: new Map(),
+      shownCards: 0,
+      listSignature: "",
       openSeriesKey: "",
       openSeriesNewestFirst: false,
       openSeriesTrigger: null,
@@ -4761,6 +4933,11 @@
       status: $("#status"),
       template: $("#postTemplate"),
       filterMount: $("#filterMount"),
+      quickFilterMount: $("#quickFilterMount"),
+      filterToggleLabel: $("#filterToggleLabel"),
+      filterReset: $("#filterReset"),
+      loadMore: $("#loadMoreButton"),
+      themeToggle: $("#themeToggle"),
       search: $("#searchInput"),
       sort: $("#sortSelect"),
       sortButtons: $("#sortButtons"),
@@ -5779,6 +5956,7 @@
 
     function buildFilters() {
       els.filterMount.innerHTML = "";
+      els.quickFilterMount.innerHTML = "";
       PUBLIC_HIDDEN_FILTER_GROUPS.forEach((group) => delete state.active[group]);
       PUBLIC_FILTER_GROUPS.forEach((group) => {
         const options = group === "시리즈여부" ? ADMIN_TAG_GROUPS[group] : (TAG_GROUPS[group] || []);
@@ -5808,7 +5986,7 @@
           chips.appendChild(button);
         });
         box.append(label, chips);
-        els.filterMount.appendChild(box);
+        (QUICK_FILTER_GROUPS.has(group) ? els.quickFilterMount : els.filterMount).appendChild(box);
       });
     }
 
@@ -5963,7 +6141,23 @@
       return publicPosts().some((post) => matchesPost(post, active, query));
     }
 
+    function updateFilterSummary() {
+      const count = (inDetail) => Object.entries(state.active)
+        .filter(([group]) => QUICK_FILTER_GROUPS.has(group) !== inDetail)
+        .reduce((sum, [, values]) => sum + (values ? values.size : 0), 0);
+      const detail = count(true);
+      els.filterToggleLabel.textContent = `장르 · 키워드 필터${detail ? ` ${detail}개 선택` : ""}`;
+      els.filterReset.hidden = !(detail || count(false) || normalize(state.query));
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      els.themeToggle.setAttribute("aria-label", theme === "dark" ? "밝은 화면으로" : "어두운 화면으로");
+      try { localStorage.setItem("hq-postype-theme", theme); } catch (_) {}
+    }
+
     function updateFilterVisibility() {
+      updateFilterSummary();
       document.querySelectorAll(".filter-group").forEach((groupEl) => {
         const group = groupEl.dataset.group;
         let visibleCount = 0;
@@ -6638,23 +6832,41 @@
       els.list.innerHTML = "";
       if (!posts.length) {
         els.list.innerHTML = `<div class="empty">조건에 맞는 글이 없습니다.</div>`;
+        els.loadMore.hidden = true;
         updateFilterVisibility();
         renderAdminList();
         return;
       }
+      const cards = [];
       const shownSeries = new Set();
       posts.forEach((post) => {
         // 북마크는 회차마다 따로 저장되므로 묶지 않고 그대로 보여준다.
         const stats = state.sort === "bookmarked" ? null : state.seriesStats.get(post);
         const group = stats && state.seriesGroups.get(stats.key);
         if (!group || group.posts.length < 2) {
-          els.list.appendChild(renderPost(post));
-          return;
+          cards.push(() => renderPost(post));
+        } else if (!shownSeries.has(group.key)) {
+          shownSeries.add(group.key);
+          cards.push(() => renderSeriesCard(group));
         }
-        if (shownSeries.has(group.key)) return;
-        shownSeries.add(group.key);
-        els.list.appendChild(renderSeriesCard(group));
       });
+      els.total.textContent = `작품 ${cards.length.toLocaleString("ko-KR")}개 · 글 ${posts.length.toLocaleString("ko-KR")}개`;
+      const signature = JSON.stringify([state.query, state.sort, Object.entries(state.active).map(([group, values]) => [group, [...values]])]);
+      if (signature !== state.listSignature) state.shownCards = POSTS_PER_PAGE;
+      state.listSignature = signature;
+      const appendCards = (from) => {
+        cards.slice(from, state.shownCards).forEach((card) => els.list.appendChild(card()));
+        const left = Math.max(0, cards.length - state.shownCards);
+        els.loadMore.hidden = !left;
+        els.loadMore.textContent = `더 보기 (${left.toLocaleString("ko-KR")}개 남음)`;
+      };
+      appendCards(0);
+      els.loadMore.onclick = () => {
+        const from = state.shownCards;
+        state.shownCards += POSTS_PER_PAGE;
+        appendCards(from);
+        els.list.children[from]?.querySelector(".title")?.focus({ preventScroll: true });
+      };
       updateFilterVisibility();
       renderAdminList();
       if (!els.seriesModal.hidden) renderSeriesModal();
@@ -6684,8 +6896,8 @@
 
       badges.appendChild(makeBadge(group.status, `run-status ${group.status === "완결" ? "complete" : "ongoing"}`));
       badges.appendChild(makeBadge(`시리즈 ${group.posts.length}개`, "category"));
-      [...new Set(group.posts.map(postCategory))].forEach((category) => badges.appendChild(makeBadge(category, "category")));
-      badges.appendChild(makeBadge(adult ? "성인 포함" : "전연령", adult ? "age adult" : "age"));
+      [...new Set(group.posts.map(postCategory))].filter((category) => category !== "글").forEach((category) => badges.appendChild(makeBadge(category, "category")));
+      if (adult) badges.appendChild(makeBadge("성인 포함", "age adult"));
       badges.appendChild(makeBadge(price, price === "무료" ? "price free" : "price paid"));
 
       const tags = new Set();
@@ -6791,12 +7003,13 @@
       if (series.isSeries) {
         const statusText = seriesStatusText(post, series);
         badges.appendChild(makeBadge(statusText, `run-status ${statusText.startsWith("완결") ? "complete" : "ongoing"}`));
-        renderSeriesLine(meta, series);
+        // 제목에 시리즈명이 있으면 같은 말을 한 번 더 쓰지 않는다.
+        if (!normalizeSeriesKey(post["제목"]).includes(normalizeSeriesKey(series.name))) renderSeriesLine(meta, series);
       } else {
         badges.appendChild(makeBadge("완결", "run-status complete"));
       }
-      badges.appendChild(makeBadge(postCategory(post), "category"));
-      badges.appendChild(makeBadge(ageLabel(post), truthyMark(post["성인"]) ? "age adult" : "age"));
+      if (postCategory(post) !== "글") badges.appendChild(makeBadge(postCategory(post), "category"));
+      if (truthyMark(post["성인"])) badges.appendChild(makeBadge("성인", "age adult"));
       badges.appendChild(makeBadge(priceLabel(post), truthyMark(post["유료"]) ? "price paid" : "price free"));
 
       PUBLIC_TAG_GROUPS.forEach((group) => {
@@ -8297,6 +8510,14 @@
       [...els.sortButtons.querySelectorAll(".sort-pill")].forEach((item) => {
         item.classList.toggle("active", item === button);
       });
+      render();
+    });
+    els.themeToggle.addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+    els.filterReset.addEventListener("click", () => {
+      state.query = "";
+      els.search.value = "";
+      Object.keys(state.active).forEach((group) => delete state.active[group]);
+      buildFilters();
       render();
     });
     els.filterToggle.addEventListener("click", () => {

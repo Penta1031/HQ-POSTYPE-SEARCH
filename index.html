@@ -4220,29 +4220,37 @@
     body:not(.admin-on) .brand-actions .button svg { width: 16px; height: 16px; }
     body:not(.admin-on) .layout { gap: 14px; }
 
-    body:not(.admin-on) .filters { position: relative; inset: auto; z-index: 10; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; border: 0; border-radius: 0; background: transparent; }
-    body:not(.admin-on) .search { order: 0; flex: 1 0 100%; margin-bottom: 4px; height: 40px; min-height: 40px; padding: 0 12px 0 34px; border: 1px solid transparent; border-radius: 10px; background: var(--panel-2); }
+    body:not(.admin-on) .filters { position: relative; inset: auto; z-index: 10; display: flex; flex-wrap: wrap; gap: 2px 6px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+    body:not(.admin-on) .search { order: 0; flex: 1 0 100%; height: 40px; min-height: 40px; padding: 0 12px 0 34px; border: 1px solid transparent; border-radius: 10px; background: var(--panel-2); }
     body:not(.admin-on) .search::before { left: 13px; }
     body:not(.admin-on) .search input { font-size: 13.5px; }
     @supports (-webkit-touch-callout: none) { body:not(.admin-on) .search input { font-size: 16px; } }
-    .filter-heading { order: 1; display: inline-flex; align-items: center; gap: 4px; height: 32px; margin-right: 4px; color: var(--text); font-size: 12.5px; font-weight: 700; }
+    .filter-heading { order: 1; display: inline-flex; align-items: center; gap: 5px; height: 34px; color: var(--text); font-size: 13px; font-weight: 700; }
     .filter-heading svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
     body.admin-on .filter-heading { display: none; }
-    body:not(.admin-on) #quickFilterMount, .quick-group { display: contents; }
-    .quick-group button, body:not(.admin-on) .filter-title, body:not(.admin-on) .filter-title:only-of-type {
-      order: 2; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: auto; height: 32px; min-height: 32px; margin: 0; padding: 0 11px;
-      border: 1px solid var(--line-2); border-radius: 16px; background: var(--panel); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: pointer;
+    body:not(.admin-on) .filter-title, body:not(.admin-on) .filter-title:only-of-type {
+      order: 2; display: inline-flex; align-items: center; gap: 7px; width: auto; height: 34px; min-height: 34px; margin: 0 0 0 auto; padding: 0 2px 0 8px;
+      border: 0; background: transparent; color: var(--soft); font: inherit; white-space: nowrap;
     }
-    .quick-group button:hover, body:not(.admin-on) .filter-title:hover { border-color: var(--muted); }
-    .quick-group button[aria-pressed="true"], body:not(.admin-on) .filter-title.has-value { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 700; }
-    body:not(.admin-on) .filter-title strong { color: inherit; font-size: 12.5px; font-weight: inherit; }
-    body:not(.admin-on) .filter-title span { flex: none; width: 5px; height: 5px; margin: -3px 0 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; font-size: 0; transform: rotate(45deg); }
+    body:not(.admin-on) .filter-title:hover { color: var(--text); }
+    body:not(.admin-on) .filter-title.has-value { color: var(--accent); }
+    body:not(.admin-on) .filter-title strong { color: inherit; font-size: 12.5px; font-weight: 600; }
+    body:not(.admin-on) .filter-title span { flex: none; width: 5px; height: 5px; margin: -3px 2px 0 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; font-size: 0; transform: rotate(45deg); }
     body:not(.admin-on) .filters:not(.collapsed) .filter-title span { margin-top: 3px; transform: rotate(225deg); }
+    body:not(.admin-on) #quickFilterMount { order: 3; flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0 0 8px; border-bottom: 1px solid var(--line); }
+    .quick-group { display: flex; flex-direction: column; align-items: stretch; }
+    .quick-group + .quick-group { padding-left: 12px; border-left: 1px solid var(--line); }
+    .quick-label { padding: 2px 0 4px; color: var(--muted); font-size: 11.5px; font-weight: 600; }
+    .quick-group button { display: flex; align-items: center; gap: 7px; min-height: 32px; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; font-weight: 500; text-align: left; white-space: nowrap; cursor: pointer; }
+    .quick-group button::before { content: ""; flex: none; box-sizing: border-box; width: 13px; height: 13px; border: 1.5px solid var(--muted); border-radius: 50%; }
+    .quick-group button:hover::before { border-color: var(--text); }
+    .quick-group button[aria-pressed="true"] { color: var(--accent); font-weight: 700; }
+    .quick-group button[aria-pressed="true"]::before { border: 4px solid var(--accent); }
     body:not(.admin-on) .filter-reset { height: 34px; margin: 0; padding: 0 2px; border: 0; font-size: 12px; }
     body:not(.admin-on) .filter-reset[hidden] { display: none; }
 
 
-    body:not(.admin-on) #filterBody { order: 3; flex: 1 0 100%; margin: 0; padding: 4px 0 6px; border-bottom: 1px solid var(--line); }
+    body:not(.admin-on) #filterBody { order: 4; flex: 1 0 100%; margin: 0; padding: 4px 0 6px; border-bottom: 1px solid var(--line); }
     body:not(.admin-on) #filterMount .filter-group { display: block; padding: 6px 0; }
     body:not(.admin-on) #filterMount .filter-group.is-hidden { display: none; }
     body:not(.admin-on) #filterMount .label { display: block; margin-bottom: 2px; font-size: 11.5px; }
@@ -4520,7 +4528,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="2.5"></circle><circle cx="8" cy="17" r="2.5"></circle></svg>필터
         </span>
         <div id="quickFilterMount"></div>
-        <button class="filter-title" id="filterToggle" type="button"><strong id="filterToggleLabel">태그</strong><span id="filterCaret">펼치기</span></button>
+        <button class="filter-title" id="filterToggle" type="button"><strong id="filterToggleLabel">장르·키워드</strong><span id="filterCaret">펼치기</span></button>
         <div id="filterBody">
             <select id="sortSelect" hidden>
                 <option value="date-desc">최신순</option>
@@ -6037,13 +6045,19 @@
       }
     }
 
+    const QUICK_FILTER_LABELS = { "카테고리": "종류", "가격": "가격", "성인": "연령", "시리즈여부": "구성" };
+
     // 늘 보이는 필터. 묶음마다 하나만 고르고, 고른 것을 다시 누르면 풀린다.
     function buildQuickGroup(group) {
       const options = group === "시리즈여부" ? ADMIN_TAG_GROUPS[group] : (TAG_GROUPS[group] || []);
       const box = document.createElement("div");
       box.className = "quick-group";
       box.setAttribute("role", "group");
-      box.setAttribute("aria-label", FILTER_LABELS[group] || group);
+      box.setAttribute("aria-label", QUICK_FILTER_LABELS[group]);
+      const heading = document.createElement("span");
+      heading.className = "quick-label";
+      heading.textContent = QUICK_FILTER_LABELS[group];
+      box.appendChild(heading);
       const refresh = () => box.querySelectorAll("button").forEach((button) => {
         button.setAttribute("aria-pressed", String(Boolean(state.active[group]?.has(button.textContent))));
       });
@@ -6261,7 +6275,7 @@
         .filter(([group]) => QUICK_FILTER_GROUPS.has(group) !== inDetail)
         .reduce((sum, [, values]) => sum + (values ? values.size : 0), 0);
       const detail = count(true);
-      els.filterToggleLabel.textContent = `태그${detail ? ` ${detail}` : ""}`;
+      els.filterToggleLabel.textContent = `장르·키워드${detail ? ` ${detail}` : ""}`;
       els.filterToggle.classList.toggle("has-value", detail > 0);
       els.filterReset.hidden = !(detail || count(false) || normalize(state.query));
     }

@@ -4220,33 +4220,35 @@
     body:not(.admin-on) .brand-actions .button svg { width: 16px; height: 16px; }
     body:not(.admin-on) .layout { gap: 14px; }
 
-    body:not(.admin-on) .filters { position: relative; inset: auto; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px 6px; padding: 0; border: 0; border-radius: 0; background: transparent; }
-    body:not(.admin-on) .search { flex: 1 0 100%; height: 40px; min-height: 40px; padding: 0 12px 0 34px; border: 1px solid transparent; border-radius: 10px; background: var(--panel-2); }
+    body:not(.admin-on) .filters { position: relative; inset: auto; z-index: 10; display: flex; flex-wrap: wrap; gap: 2px 6px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+    body:not(.admin-on) .search { order: 0; flex: 1 1 0; width: auto; height: 40px; min-height: 40px; padding: 0 12px 0 34px; border: 1px solid transparent; border-radius: 10px; background: var(--panel-2); }
     body:not(.admin-on) .search::before { left: 13px; }
     body:not(.admin-on) .search input { font-size: 13.5px; }
     @supports (-webkit-touch-callout: none) { body:not(.admin-on) .search input { font-size: 16px; } }
-    body:not(.admin-on) #quickFilterMount { display: flex; gap: 6px; padding: 0; }
-    .quick-menu { position: relative; }
-    .quick-trigger, body:not(.admin-on) .filter-title, body:not(.admin-on) .filter-title:only-of-type {
-      display: inline-flex; align-items: center; gap: 6px; width: auto; height: 32px; min-height: 32px; margin: 0; padding: 0 10px;
-      border: 0; border-radius: 8px; background: transparent; color: var(--soft); font: inherit; font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: pointer;
+    body:not(.admin-on) .filter-title, body:not(.admin-on) .filter-title:only-of-type {
+      order: 1; display: inline-flex; align-items: center; gap: 6px; width: auto; height: 40px; min-height: 40px; margin: 0; padding: 0 6px 0 8px;
+      border: 0; border-radius: 8px; background: transparent; color: var(--soft); font-size: 12.5px; font-weight: 600; white-space: nowrap;
     }
-    .quick-menu:first-child .quick-trigger { margin-left: -10px; }
-    .quick-trigger:hover, .quick-menu.open .quick-trigger, body:not(.admin-on) .filter-title:hover, body:not(.admin-on) .filters:not(.collapsed) .filter-title { background: var(--panel-2); color: var(--text); }
+    body:not(.admin-on) .filter-title:hover { color: var(--text); }
     body:not(.admin-on) .filter-title strong { color: inherit; font-size: 12.5px; font-weight: inherit; }
-    .quick-trigger::after, body:not(.admin-on) .filter-title span { content: ""; flex: none; width: 5px; height: 5px; margin: -3px 0 0; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; font-size: 0; transform: rotate(45deg); }
-    .quick-menu.open .quick-trigger::after, body:not(.admin-on) .filters:not(.collapsed) .filter-title span { margin-top: 3px; transform: rotate(225deg); }
-    .quick-trigger.has-value, body:not(.admin-on) .filter-title.has-value { color: var(--accent); font-weight: 700; }
-    .quick-options { position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; display: none; min-width: 116px; padding: 5px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--panel); box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
-    .quick-menu.open .quick-options { display: grid; }
-    .quick-options button { min-height: 36px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--soft); font: inherit; font-size: 12.5px; text-align: left; cursor: pointer; }
-    .quick-options button:hover { background: var(--panel-2); }
-    .quick-options button[aria-pressed="true"] { color: var(--accent); font-weight: 700; }
+    body:not(.admin-on) .filter-title.has-value { color: var(--accent); font-weight: 700; }
+    body:not(.admin-on) .filter-title span { flex: none; width: 5px; height: 5px; margin: -3px 0 0; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; font-size: 0; transform: rotate(45deg); }
+    body:not(.admin-on) .filters:not(.collapsed) .filter-title span { margin-top: 3px; transform: rotate(225deg); }
+    body:not(.admin-on) #quickFilterMount { order: 2; flex: 1 0 100%; display: flex; justify-content: space-between; padding: 0; }
+    .quick-group { display: flex; align-items: center; }
+    .quick-group + .quick-group::before { content: ""; width: 1px; height: 11px; margin-right: clamp(2px, .9vw, 8px); background: var(--line-2); }
+    .quick-group button { min-height: 36px; padding: 0 clamp(4px, 1.35vw, 8px); border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+    .quick-group:first-child button:first-child { padding-left: 1px; }
+    .quick-group:last-child button:last-child { padding-right: 1px; }
+    .quick-group button:hover { color: var(--text); }
+    .quick-group button[aria-pressed="true"] { color: var(--accent); font-weight: 700; }
+    @media (max-width: 370px) { .quick-group button { font-size: 12px; } }
+    @media (min-width: 561px) { body:not(.admin-on) #quickFilterMount { justify-content: flex-start; gap: 10px; } }
     body:not(.admin-on) .filter-reset { height: 34px; margin: 0; padding: 0 2px; border: 0; font-size: 12px; }
     body:not(.admin-on) .filter-reset[hidden] { display: none; }
 
 
-    body:not(.admin-on) #filterBody { flex: 1 0 100%; margin: 0; padding: 4px 0 6px; border-bottom: 1px solid var(--line); }
+    body:not(.admin-on) #filterBody { order: 3; flex: 1 0 100%; margin: 0; padding: 4px 0 6px; border-bottom: 1px solid var(--line); }
     body:not(.admin-on) #filterMount .filter-group { display: block; padding: 6px 0; }
     body:not(.admin-on) #filterMount .filter-group.is-hidden { display: none; }
     body:not(.admin-on) #filterMount .label { display: block; margin-bottom: 2px; font-size: 11.5px; }
@@ -4258,6 +4260,7 @@
 
     body:not(.admin-on) .list-toolbar { min-height: 34px; gap: 0 10px; }
     body:not(.admin-on) #totalCount { color: var(--muted); font-size: 12px; font-weight: 600; }
+    body:not(.admin-on) .sort-pill.active { color: var(--text); font-weight: 700; }
     body:not(.admin-on) .sort-pill { min-height: 34px; padding: 0 7px; font-size: 12px; }
     body:not(.admin-on) .sort-pills { margin-left: -7px; }
     body:not(.admin-on) .random-toggle { min-height: 32px; padding: 0 11px; border-radius: 16px; font-size: 12px; }
@@ -6037,57 +6040,31 @@
       }
     }
 
-    const QUICK_FILTER_LABELS = { "카테고리": "종류", "가격": "가격", "성인": "연령", "시리즈여부": "시리즈" };
-
-    function closeQuickMenus(except = null) {
-      els.quickFilterMount.querySelectorAll(".quick-menu.open").forEach((menu) => {
-        if (menu === except) return;
-        menu.classList.remove("open");
-        menu.querySelector(".quick-trigger").setAttribute("aria-expanded", "false");
-      });
-    }
-
-    function buildQuickMenu(group) {
+    // 늘 보이는 필터. 묶음마다 하나만 고르고, 고른 것을 다시 누르면 풀린다.
+    function buildQuickGroup(group) {
       const options = group === "시리즈여부" ? ADMIN_TAG_GROUPS[group] : (TAG_GROUPS[group] || []);
-      const menu = document.createElement("div");
-      menu.className = "quick-menu";
-      const trigger = document.createElement("button");
-      trigger.className = "quick-trigger";
-      trigger.type = "button";
-      trigger.setAttribute("aria-expanded", "false");
-      const list = document.createElement("div");
-      list.className = "quick-options";
-      const refresh = () => {
-        const value = [...(state.active[group] || [])][0] || "";
-        trigger.textContent = value || QUICK_FILTER_LABELS[group];
-        trigger.setAttribute("aria-label", `${QUICK_FILTER_LABELS[group]}: ${value || "전체"}`);
-        trigger.classList.toggle("has-value", Boolean(value));
-        list.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.value === value)));
-      };
-      ["", ...options].forEach((option) => {
+      const box = document.createElement("div");
+      box.className = "quick-group";
+      box.setAttribute("role", "group");
+      box.setAttribute("aria-label", FILTER_LABELS[group] || group);
+      const refresh = () => box.querySelectorAll("button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(Boolean(state.active[group]?.has(button.textContent))));
+      });
+      options.forEach((option) => {
         const button = document.createElement("button");
         button.type = "button";
-        button.dataset.value = option;
-        button.textContent = option || "전체";
+        button.textContent = option;
         button.addEventListener("click", () => {
-          if (option) state.active[group] = new Set([option]);
-          else delete state.active[group];
+          if (state.active[group]?.has(option)) delete state.active[group];
+          else state.active[group] = new Set([option]);
           refresh();
-          closeQuickMenus();
-          trigger.focus({ preventScroll: true });
           render();
           schedulePostypeSearchTracking();
         });
-        list.appendChild(button);
+        box.appendChild(button);
       });
-      trigger.addEventListener("click", () => {
-        const open = menu.classList.toggle("open");
-        trigger.setAttribute("aria-expanded", String(open));
-        closeQuickMenus(open ? menu : null);
-      });
-      menu.append(trigger, list);
       refresh();
-      return menu;
+      return box;
     }
 
     function buildFilters() {
@@ -6095,7 +6072,7 @@
       els.quickFilterMount.innerHTML = "";
       PUBLIC_HIDDEN_FILTER_GROUPS.forEach((group) => delete state.active[group]);
       PUBLIC_FILTER_GROUPS.forEach((group) => {
-        if (QUICK_FILTER_GROUPS.has(group)) return els.quickFilterMount.appendChild(buildQuickMenu(group));
+        if (QUICK_FILTER_GROUPS.has(group)) return els.quickFilterMount.appendChild(buildQuickGroup(group));
         const options = group === "시리즈여부" ? ADMIN_TAG_GROUPS[group] : (TAG_GROUPS[group] || []);
         const box = document.createElement("div");
         box.className = "filter-group";
@@ -8659,12 +8636,6 @@
     });
     els.themeToggle.setAttribute("aria-label", document.documentElement.dataset.theme === "dark" ? "밝은 화면으로" : "어두운 화면으로");
     els.themeToggle.addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
-    document.addEventListener("click", (event) => {
-      if (!event.target.closest(".quick-menu")) closeQuickMenus();
-    });
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeQuickMenus();
-    });
     els.filterReset.addEventListener("click", () => {
       state.query = "";
       els.search.value = "";

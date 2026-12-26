@@ -4220,30 +4220,24 @@
     body:not(.admin-on) .brand-actions .button svg { width: 16px; height: 16px; }
     body:not(.admin-on) .layout { gap: 14px; }
 
-    body:not(.admin-on) .filters { position: relative; inset: auto; z-index: 10; display: flex; flex-wrap: wrap; gap: 2px 6px; padding: 0; border: 0; border-radius: 0; background: transparent; }
-    body:not(.admin-on) .search { order: 0; flex: 1 1 0; width: auto; height: 40px; min-height: 40px; padding: 0 12px 0 34px; border: 1px solid transparent; border-radius: 10px; background: var(--panel-2); }
+    body:not(.admin-on) .filters { position: relative; inset: auto; z-index: 10; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+    body:not(.admin-on) .search { order: 0; flex: 1 0 100%; margin-bottom: 4px; height: 40px; min-height: 40px; padding: 0 12px 0 34px; border: 1px solid transparent; border-radius: 10px; background: var(--panel-2); }
     body:not(.admin-on) .search::before { left: 13px; }
     body:not(.admin-on) .search input { font-size: 13.5px; }
     @supports (-webkit-touch-callout: none) { body:not(.admin-on) .search input { font-size: 16px; } }
-    body:not(.admin-on) .filter-title, body:not(.admin-on) .filter-title:only-of-type {
-      order: 1; display: inline-flex; align-items: center; gap: 6px; width: auto; height: 40px; min-height: 40px; margin: 0; padding: 0 6px 0 8px;
-      border: 0; border-radius: 8px; background: transparent; color: var(--soft); font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    .filter-heading { order: 1; display: inline-flex; align-items: center; gap: 4px; height: 32px; margin-right: 4px; color: var(--text); font-size: 12.5px; font-weight: 700; }
+    .filter-heading svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    body.admin-on .filter-heading { display: none; }
+    body:not(.admin-on) #quickFilterMount, .quick-group { display: contents; }
+    .quick-group button, body:not(.admin-on) .filter-title, body:not(.admin-on) .filter-title:only-of-type {
+      order: 2; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: auto; height: 32px; min-height: 32px; margin: 0; padding: 0 11px;
+      border: 1px solid var(--line-2); border-radius: 16px; background: var(--panel); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: pointer;
     }
-    body:not(.admin-on) .filter-title:hover { color: var(--text); }
+    .quick-group button:hover, body:not(.admin-on) .filter-title:hover { border-color: var(--muted); }
+    .quick-group button[aria-pressed="true"], body:not(.admin-on) .filter-title.has-value { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 700; }
     body:not(.admin-on) .filter-title strong { color: inherit; font-size: 12.5px; font-weight: inherit; }
-    body:not(.admin-on) .filter-title.has-value { color: var(--accent); font-weight: 700; }
-    body:not(.admin-on) .filter-title span { flex: none; width: 5px; height: 5px; margin: -3px 0 0; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; font-size: 0; transform: rotate(45deg); }
+    body:not(.admin-on) .filter-title span { flex: none; width: 5px; height: 5px; margin: -3px 0 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; font-size: 0; transform: rotate(45deg); }
     body:not(.admin-on) .filters:not(.collapsed) .filter-title span { margin-top: 3px; transform: rotate(225deg); }
-    body:not(.admin-on) #quickFilterMount { order: 2; flex: 1 0 100%; display: flex; justify-content: space-between; padding: 0; }
-    .quick-group { display: flex; align-items: center; }
-    .quick-group + .quick-group::before { content: ""; width: 1px; height: 11px; margin-right: clamp(2px, .9vw, 8px); background: var(--line-2); }
-    .quick-group button { min-height: 36px; padding: 0 clamp(4px, 1.35vw, 8px); border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 500; white-space: nowrap; cursor: pointer; }
-    .quick-group:first-child button:first-child { padding-left: 1px; }
-    .quick-group:last-child button:last-child { padding-right: 1px; }
-    .quick-group button:hover { color: var(--text); }
-    .quick-group button[aria-pressed="true"] { color: var(--accent); font-weight: 700; }
-    @media (max-width: 370px) { .quick-group button { font-size: 12px; } }
-    @media (min-width: 561px) { body:not(.admin-on) #quickFilterMount { justify-content: flex-start; gap: 10px; } }
     body:not(.admin-on) .filter-reset { height: 34px; margin: 0; padding: 0 2px; border: 0; font-size: 12px; }
     body:not(.admin-on) .filter-reset[hidden] { display: none; }
 
@@ -4522,6 +4516,9 @@
         <label class="search">
           <input id="searchInput" type="search" placeholder="제목 · 작가 검색" aria-label="제목 · 작가 검색">
         </label>
+        <span class="filter-heading">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="2.5"></circle><circle cx="8" cy="17" r="2.5"></circle></svg>필터
+        </span>
         <div id="quickFilterMount"></div>
         <button class="filter-title" id="filterToggle" type="button"><strong id="filterToggleLabel">태그</strong><span id="filterCaret">펼치기</span></button>
         <div id="filterBody">

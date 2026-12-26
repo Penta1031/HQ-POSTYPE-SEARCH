@@ -673,6 +673,19 @@ async function rest(path: string, init: RequestInit = {}) {
   return responseText ? JSON.parse(responseText) : null;
 }
 
+// One response holds at most 1,000 rows, so longer periods need several requests.
+async function restAllPages(path: string, maxRows = 50_000) {
+  const pageSize = 1000;
+  const rows: Array<Record<string, unknown>> = [];
+  while (rows.length < maxRows) {
+    const page = await rest(`${path}&limit=${pageSize}&offset=${rows.length}`);
+    if (!Array.isArray(page)) break;
+    rows.push(...page as Array<Record<string, unknown>>);
+    if (page.length < pageSize) break;
+  }
+  return rows;
+}
+
 async function findAuthorSubmission(id: string) {
   const rows = await rest(`postype_author_submissions?select=*&id=eq.${encodeURIComponent(id)}&limit=1`);
   return Array.isArray(rows) && rows[0] ? rows[0] as Record<string, unknown> : null;
@@ -877,19 +890,18 @@ async function postypeViewStats(payload: Record<string, unknown>) {
   const offset = numberParam(payload.offset, 0, 0, 10000);
   const limit = numberParam(payload.limit, 20, 1, 100);
   const params = new URLSearchParams({
-    select: "viewed_on,event_type,content_type,content_id,content_title,content_url,viewed_at",
+    select: "viewed_on,event_type,content_type,content_id,content_title,content_url,viewed_at,session_id",
     tab_key: "eq.postype",
     viewed_on: `gte.${dateFrom}`,
     order: "viewed_at.desc",
-    limit: "10000",
   });
   params.append("viewed_on", `lte.${dateTo}`);
   const [rows, archiveIndex] = await Promise.all([
-    rest(`hq_view_events?${params.toString()}`),
+    restAllPages(`hq_view_events?${params.toString()}`),
     postypeStatsArchiveIndex(),
   ]);
-  const events = Array.isArray(rows) ? rows as Array<Record<string, unknown>> : [];
-  const dailyMap = new Map<string, { viewed_on: string; views: number; click_views: number; memo_views: number; excerpt_views: number }>();
+  const events = rows;
+  const dailyMap = new Map<string, { viewed_on: string; views: number; click_views: number; memo_views: number; excerpt_views: number; excerpt_saves: number; bookmarks: number }>();
   const contentMap = new Map<string, {
     content_type: string;
     content_id: string;
@@ -900,11 +912,17 @@ async function postypeViewStats(payload: Record<string, unknown>) {
     click_views: number;
     memo_views: number;
     excerpt_views: number;
+    excerpt_saves: number;
+    bookmarks: number;
     last_viewed_at: string;
   }>();
   let clickViews = 0;
   let memoViews = 0;
   let excerptViews = 0;
+  let excerptSaves = 0;
+  let bookmarks = 0;
+  const excerptSaveUsers = new Set<string>();
+  const bookmarkUsers = new Set<string>();
   let lastViewedAt = "";
 
   events.forEach((event) => {
@@ -915,8 +933,9 @@ async function postypeViewStats(payload: Record<string, unknown>) {
     if (eventType !== "content") return;
 
     const rawContentId = text(event.content_id) || text(event.content_url) || "unknown";
-    const actionMatch = rawContentId.match(/::(click|memo|excerpt)$/);
-    const action = (actionMatch ? actionMatch[1] : "click") as "click" | "memo" | "excerpt";
+    const actionMatch = rawContentId.match(/::(click|memo|excerpt|excerpt_save|bookmark)$/);
+    const action = (actionMatch ? actionMatch[1] : "click") as "click" | "memo" | "excerpt" | "excerpt_save" | "bookmark";
+    const session = text(event.session_id);
     const contentId = actionMatch ? rawContentId.slice(0, -actionMatch[0].length) || "unknown" : rawContentId;
     const contentUrl = text(event.content_url);
     const archiveRow = archiveIndex.get(contentId) || archiveIndex.get(contentUrl);
@@ -927,12 +946,21 @@ async function postypeViewStats(payload: Record<string, unknown>) {
 
     if (action === "memo") memoViews += 1;
     else if (action === "excerpt") excerptViews += 1;
+    else if (action === "excerpt_save") {
+      excerptSaves += 1;
+      if (session) excerptSaveUsers.add(session);
+    } else if (action === "bookmark") {
+      bookmarks += 1;
+      if (session) bookmarkUsers.add(session);
+    }
     else clickViews += 1;
 
-    const daily = dailyMap.get(viewedOn) || { viewed_on: viewedOn, views: 0, click_views: 0, memo_views: 0, excerpt_views: 0 };
+    const daily = dailyMap.get(viewedOn) || { viewed_on: viewedOn, views: 0, click_views: 0, memo_views: 0, excerpt_views: 0, excerpt_saves: 0, bookmarks: 0 };
     daily.views += 1;
     if (action === "memo") daily.memo_views += 1;
     else if (action === "excerpt") daily.excerpt_views += 1;
+    else if (action === "excerpt_save") daily.excerpt_saves += 1;
+    else if (action === "bookmark") daily.bookmarks += 1;
     else daily.click_views += 1;
     dailyMap.set(viewedOn, daily);
 
@@ -947,11 +975,15 @@ async function postypeViewStats(payload: Record<string, unknown>) {
       click_views: 0,
       memo_views: 0,
       excerpt_views: 0,
+      excerpt_saves: 0,
+      bookmarks: 0,
       last_viewed_at: "",
     };
     current.views += 1;
     if (action === "memo") current.memo_views += 1;
     else if (action === "excerpt") current.excerpt_views += 1;
+    else if (action === "excerpt_save") current.excerpt_saves += 1;
+    else if (action === "bookmark") current.bookmarks += 1;
     else current.click_views += 1;
     if (viewedAt && (!current.last_viewed_at || viewedAt > current.last_viewed_at)) current.last_viewed_at = viewedAt;
     if (contentTitle && current.content_title === "(제목 없음)") current.content_title = contentTitle;
@@ -968,10 +1000,14 @@ async function postypeViewStats(payload: Record<string, unknown>) {
     dateFrom,
     dateTo,
     totals: {
-      views: clickViews + memoViews + excerptViews,
+      views: clickViews + memoViews + excerptViews + excerptSaves + bookmarks,
       clickViews,
       memoViews,
       excerptViews,
+      excerptSaves,
+      excerptSaveUsers: excerptSaveUsers.size,
+      bookmarks,
+      bookmarkUsers: bookmarkUsers.size,
       lastViewedAt,
     },
     daily: [...dailyMap.values()].sort((a, b) => b.viewed_on.localeCompare(a.viewed_on)),

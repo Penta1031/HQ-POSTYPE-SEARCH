@@ -7,7 +7,7 @@
   <title>혚쾌 포타 검색기</title>
   <script>
     // 저장된 화면 테마를 그리기 전에 적용한다.
-    try { document.documentElement.dataset.theme = localStorage.getItem("hq-postype-theme") === "dark" ? "dark" : "light"; } catch (_) { document.documentElement.dataset.theme = "light"; }
+    try { document.documentElement.dataset.theme = localStorage.getItem("hq-postype-theme") === "light" ? "light" : "dark"; } catch (_) { document.documentElement.dataset.theme = "dark"; }
   </script>
   <style>
     :root {
@@ -4214,6 +4214,89 @@
     @media (max-width: 560px) {
       body:not(.admin-on) #quickFilterMount .filter-group { padding: 3px 0; }
     }
+    /* 촘촘한 크기와 이어 붙인 필터 */
+    body:not(.admin-on) .shell { max-width: 780px; }
+    body:not(.admin-on) .topbar { padding: 14px 0 10px; }
+    body:not(.admin-on) h1 { font-size: 18px; }
+    body:not(.admin-on) .brand-actions { gap: 0; margin-right: -9px; }
+    body:not(.admin-on) .brand-actions .button { min-width: 36px; min-height: 36px; padding: 0 9px; font-size: 12px; }
+    body:not(.admin-on) .brand-actions .button.lock-button { width: 36px; padding: 0; }
+    body:not(.admin-on) .brand-actions .button svg { width: 16px; height: 16px; }
+    body:not(.admin-on) .layout { gap: 14px; }
+
+    body:not(.admin-on) .filters { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+    body:not(.admin-on) .search { grid-column: 1; height: 38px; padding: 0 12px 0 34px; border: 1px solid transparent; border-radius: 19px; background: var(--panel-2); }
+    body:not(.admin-on) .search::before { left: 13px; }
+    body:not(.admin-on) .search input { font-size: 13.5px; }
+    @supports (-webkit-touch-callout: none) { body:not(.admin-on) .search input { font-size: 16px; } }
+    body:not(.admin-on) .filter-title, body:not(.admin-on) .filter-title:only-of-type { grid-column: 2; gap: 4px; height: 38px; min-height: 38px; margin: 0; padding: 0 4px 0 6px; border: 0; }
+    body:not(.admin-on) .filter-title strong { font-size: 12.5px; }
+    body:not(.admin-on) .filter-title span { width: 7px; height: 7px; margin: -3px 4px 0; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; font-size: 0; transform: rotate(45deg); }
+    body:not(.admin-on) .filters:not(.collapsed) .filter-title span { margin-top: 4px; transform: rotate(225deg); }
+    body:not(.admin-on) .filter-reset { grid-column: 3; height: 38px; margin: 0; padding: 0 2px; border: 0; font-size: 12.5px; }
+    body:not(.admin-on) .filter-reset[hidden] { display: none; }
+
+    body:not(.admin-on) #quickFilterMount { grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0; }
+    body:not(.admin-on) #quickFilterMount .filter-group { display: block; grid-column: auto; padding: 0; }
+    body:not(.admin-on) #quickFilterMount .filter-group.is-hidden { display: none; }
+    body:not(.admin-on) #quickFilterMount .label { display: none; }
+    body:not(.admin-on) #quickFilterMount .chips { display: flex; flex-wrap: nowrap; gap: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 17px; }
+    body:not(.admin-on) #quickFilterMount .chip { flex: 1 1 0; min-width: 0; min-height: 32px; padding: 0 4px; border: 0; border-radius: 0; background: transparent; color: var(--muted); font-size: 12px; white-space: nowrap; }
+    body:not(.admin-on) #quickFilterMount .chip:not(.is-hidden) ~ .chip { border-left: 1px solid var(--line); }
+    body:not(.admin-on) #quickFilterMount .chip.active { background: var(--tint); color: var(--accent); font-weight: 700; }
+    body:not(.admin-on) #quickFilterMount .chip:focus-visible { outline-offset: -2px; border-radius: 16px; }
+    html[data-theme] body:not(.admin-on) { --tint: #fbe6e6; }
+    html[data-theme="dark"] body:not(.admin-on) { --tint: #3a1719; }
+
+    body:not(.admin-on) #filterBody { grid-row: 3; margin: 0; padding: 4px 0 6px; border-bottom: 1px solid var(--line); }
+    body:not(.admin-on) #filterMount .filter-group { display: block; padding: 6px 0; }
+    body:not(.admin-on) #filterMount .filter-group.is-hidden { display: none; }
+    body:not(.admin-on) #filterMount .label { display: block; margin-bottom: 2px; font-size: 11.5px; }
+    body:not(.admin-on) #filterMount .chips { gap: 0 14px; }
+    body:not(.admin-on) #filterMount .chip { min-height: 32px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--soft); font-size: 12.5px; font-weight: 500; }
+    body:not(.admin-on) #filterMount .chip::before { content: "#"; color: var(--muted); }
+    body:not(.admin-on) #filterMount .chip.active { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+    body:not(.admin-on) #filterMount .chip.active::before { color: inherit; }
+
+    body:not(.admin-on) .list-toolbar { min-height: 34px; gap: 0 10px; }
+    body:not(.admin-on) #totalCount { color: var(--muted); font-size: 12px; font-weight: 600; }
+    body:not(.admin-on) .sort-pill { min-height: 34px; padding: 0 7px; font-size: 12px; }
+    body:not(.admin-on) .sort-pills { margin-left: -7px; }
+    body:not(.admin-on) .random-toggle { min-height: 32px; padding: 0 11px; border-radius: 16px; font-size: 12px; }
+
+    body:not(.admin-on) .post-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; margin-top: 6px; }
+    body:not(.admin-on) .post-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: 8px; padding: 11px 13px 6px; border-radius: 10px; }
+    body:not(.admin-on) .post-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+    body:not(.admin-on) .post-head > :first-child:not(.badges) { display: contents; }
+    body:not(.admin-on) .title, body:not(.admin-on) .series-card button.title { order: 0; flex: 1 0 100%; width: 100%; font-size: 14.5px; line-height: 1.38; }
+    body:not(.admin-on) .meta { order: 1; margin: 0; font-size: 11.5px; }
+    body:not(.admin-on) .badges { order: 2; gap: 4px; }
+    body:not(.admin-on) .series-line { order: 3; margin: 0; font-size: 11.5px; }
+    body:not(.admin-on) .badge, body:not(.admin-on) .badge.run-status, body:not(.admin-on) .badge.category { min-height: 19px; padding: 1px 6px; border-radius: 4px; font-size: 10.5px; line-height: 1.6; }
+    body:not(.admin-on) .post-card > .tag-row { grid-column: 1; align-self: center; margin: 0; padding: 4px 0; gap: 0 7px; }
+    body:not(.admin-on) .tag, body:not(.admin-on) .tag.spoiler, body:not(.admin-on) .ending-reveal { font-size: 11.5px; line-height: 1.6; }
+    body:not(.admin-on) .post-card > .library-actions { grid-column: 2; align-self: end; min-height: 34px; margin: 0 -7px 0 0; padding: 0; gap: 0; }
+    body:not(.admin-on) .post-tool-action { width: 32px; min-height: 34px; }
+    body:not(.admin-on) .post-tool-action svg { width: 15px; height: 15px; }
+    body:not(.admin-on) .series-open { min-height: 34px; padding: 0 7px; font-size: 12px; }
+    .load-more { min-height: 40px; margin-top: 10px; font-size: 12.5px; }
+    .site-footer { margin-top: 24px; }
+    .site-footer > p { font-size: 11.5px; }
+    body:not(.admin-on) .contact-panel summary { height: 40px; font-size: 12px; }
+    body:not(.admin-on) .episode { padding: 5px 0; }
+    body:not(.admin-on) .episode a { font-size: 13px; }
+    body:not(.admin-on) .series-summary, body:not(.admin-on) .episode-meta, body:not(.admin-on) .episode-number { font-size: 11.5px; }
+    @media (min-width: 640px) {
+      body:not(.admin-on) #quickFilterMount { grid-template-columns: 1.4fr 1fr 1.1fr 1.1fr; }
+    }
+    @media (max-width: 560px) {
+      body:not(.admin-on) .shell { padding: 0 14px 32px; }
+      body:not(.admin-on) .topbar { padding: 10px 0 8px; }
+      body:not(.admin-on) h1 { font-size: 17px; }
+      body:not(.admin-on) .filters { padding: 0; }
+      body:not(.admin-on) .post-card { padding: 10px 12px 4px; }
+      body:not(.admin-on) .episode .post-tool-action { width: 32px; }
+    }
   </style>
 </head>
 <body>
@@ -4223,7 +4306,7 @@
         <h1>혚쾌 포타 검색기</h1>
         <div class="brand-actions">
           <button class="button top-library-button" id="libraryToggle" type="button">내 서재</button>
-          <button class="button lock-button" id="themeToggle" type="button" aria-label="어두운 화면으로" title="화면 밝기 바꾸기">
+          <button class="button lock-button" id="themeToggle" type="button" aria-label="밝은 화면으로" title="화면 밝기 바꾸기">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="8"></circle>
               <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"></path>
@@ -4304,7 +4387,7 @@
           <input id="postypeStatsFrom" type="hidden"><input id="postypeStatsTo" type="hidden">
           <section class="postype-stats-panel" id="postypeViewStatsPanel">
             <div class="postype-stats-controls"><label class="wide"><span class="label">제목 / 작가 검색</span><input id="postypeStatsQuery" type="search" placeholder="제목 또는 작가 검색"></label></div>
-            <div class="crawler-status-grid"><div class="crawler-stat"><span>전체</span><strong id="postypeStatsTabViews">0건</strong></div><div class="crawler-stat"><span>클릭</span><strong id="postypeStatsContentViews">0건</strong></div><div class="crawler-stat"><span>메모</span><strong id="postypeStatsContentTotal">0건</strong></div><div class="crawler-stat"><span>발췌</span><strong id="postypeStatsLastViewed">0건</strong></div></div>
+            <div class="crawler-status-grid"><div class="crawler-stat"><span>전체</span><strong id="postypeStatsTabViews">0건</strong></div><div class="crawler-stat"><span>클릭</span><strong id="postypeStatsContentViews">0건</strong></div><div class="crawler-stat"><span>메모</span><strong id="postypeStatsContentTotal">0건</strong></div><div class="crawler-stat"><span>발췌 열기</span><strong id="postypeStatsLastViewed">0건</strong></div><div class="crawler-stat"><span>발췌 저장·공유</span><strong id="postypeStatsExcerptSaves">0건</strong></div><div class="crawler-stat"><span>북마크</span><strong id="postypeStatsBookmarks">0건</strong></div></div>
             <h3 class="postype-stats-heading">기간별 클릭수</h3><div class="postype-stats-chart" id="postypeStatsClickChart"></div>
             <h3 class="postype-stats-heading">데일리 조회수</h3><div class="postype-stats-list" id="postypeStatsDaily"></div>
             <h3 class="postype-stats-heading">글별 조회수</h3><div class="postype-stats-list" id="postypeStatsContent"></div>
@@ -4442,7 +4525,7 @@
           <input id="searchInput" type="search" placeholder="제목 · 작가 검색" aria-label="제목 · 작가 검색">
         </label>
         <div id="quickFilterMount"></div>
-        <button class="filter-title" id="filterToggle" type="button"><strong id="filterToggleLabel">장르 · 키워드 필터</strong><span id="filterCaret">펼치기</span></button>
+        <button class="filter-title" id="filterToggle" type="button"><strong id="filterToggleLabel">장르·키워드</strong><span id="filterCaret">펼치기</span></button>
         <button class="filter-reset" id="filterReset" type="button" hidden>초기화</button>
         <div id="filterBody">
             <select id="sortSelect" hidden>
@@ -4563,7 +4646,7 @@
       <div class="admin-hub" id="adminHub">
         <button class="admin-hub-card" type="button" data-admin-section="stats">
           <span class="admin-hub-icon">↟</span>
-          <span><strong>통계</strong><span>클릭·메모·발췌 활동별 조회수 확인</span></span>
+          <span><strong>통계</strong><span>클릭·메모·발췌·북마크 활동별 조회수 확인</span></span>
           <span class="admin-hub-arrow">›</span>
         </button>
         <button class="admin-hub-card" type="button" data-admin-section="postype">
@@ -5025,6 +5108,8 @@
       postypeStatsContentViews: $("#postypeStatsContentViews"),
       postypeStatsContentTotal: $("#postypeStatsContentTotal"),
       postypeStatsLastViewed: $("#postypeStatsLastViewed"),
+      postypeStatsExcerptSaves: $("#postypeStatsExcerptSaves"),
+      postypeStatsBookmarks: $("#postypeStatsBookmarks"),
       postypeStatsClickChart: $("#postypeStatsClickChart"),
       postypeStatsDaily: $("#postypeStatsDaily"),
       postypeStatsContent: $("#postypeStatsContent"),
@@ -5458,8 +5543,11 @@
       return normalize(post?.[koreanKey]) || normalize(post?.[legacyKey]);
     }
 
+    // 미리보기 주소에서 눌러본 것은 통계에 섞이지 않게 한다.
+    const IS_PREVIEW_HOST = /(^|\.)githack\.com$/.test(location.hostname);
+
     async function insertViewEvent(row) {
-      if (!hasSupabaseConfig()) return false;
+      if (IS_PREVIEW_HOST || !hasSupabaseConfig()) return false;
       try {
         const response = await fetch(`${supabaseBaseUrl()}/rest/v1/hq_view_events`, {
           method: "POST",
@@ -5479,7 +5567,7 @@
     }
 
     async function trackPostypeSearch() {
-      if (!hasSupabaseConfig()) return false;
+      if (IS_PREVIEW_HOST || !hasSupabaseConfig()) return false;
       const textQuery = normalize(state.query);
       const filterItems = Object.entries(state.active).flatMap(([group, values]) => [...(values || [])].map((value) => ({ group, value })));
       const filters = filterItems.map(({ group, value }) => `${group}:${value}`);
@@ -5519,7 +5607,7 @@
       const link = postStatValue(post, "\uB9C1\uD06C", "留곹겕");
       const title = postStatValue(post, "\uC81C\uBAA9", "?쒕ぉ");
       const author = postStatValue(post, "\uC791\uAC00", "?묎?");
-      const statAction = ["click", "memo", "excerpt"].includes(action) ? action : "click";
+      const statAction = ["click", "memo", "excerpt", "excerpt_save", "bookmark"].includes(action) ? action : "click";
       const baseId = trimForStats(post._postypePostId || post._supabaseId || link || post._rowNumber, 140) || "unknown";
       return insertViewEvent({
         event_type: "content",
@@ -5963,6 +6051,8 @@
         const box = document.createElement("div");
         box.className = "filter-group";
         box.dataset.group = group;
+        box.setAttribute("role", "group");
+        box.setAttribute("aria-label", FILTER_LABELS[group] || group);
         const label = document.createElement("span");
         label.className = "label";
         label.textContent = FILTER_LABELS[group] || group;
@@ -5976,10 +6066,12 @@
           button.dataset.group = group;
           button.dataset.option = option;
           button.classList.toggle("active", Boolean(state.active[group]?.has(option)));
+          button.setAttribute("aria-pressed", String(Boolean(state.active[group]?.has(option))));
           button.addEventListener("click", () => {
             state.active[group] ||= new Set();
             state.active[group].has(option) ? state.active[group].delete(option) : state.active[group].add(option);
             button.classList.toggle("active");
+            button.setAttribute("aria-pressed", String(state.active[group].has(option)));
             render();
             schedulePostypeSearchTracking();
           });
@@ -6146,7 +6238,7 @@
         .filter(([group]) => QUICK_FILTER_GROUPS.has(group) !== inDetail)
         .reduce((sum, [, values]) => sum + (values ? values.size : 0), 0);
       const detail = count(true);
-      els.filterToggleLabel.textContent = `장르 · 키워드 필터${detail ? ` ${detail}개 선택` : ""}`;
+      els.filterToggleLabel.textContent = `장르·키워드${detail ? ` ${detail}` : ""}`;
       els.filterReset.hidden = !(detail || count(false) || normalize(state.query));
     }
 
@@ -6279,6 +6371,9 @@
       els.postypeStatsContentViews.textContent = formatCount(totals.clickViews);
       els.postypeStatsContentTotal.textContent = formatCount(totals.memoViews);
       els.postypeStatsLastViewed.textContent = formatCount(totals.excerptViews);
+      const withUsers = (count, users) => `${formatCount(count)}${users ? ` · ${formatCount(users, "명")}` : ""}`;
+      els.postypeStatsExcerptSaves.textContent = withUsers(totals.excerptSaves, totals.excerptSaveUsers);
+      els.postypeStatsBookmarks.textContent = withUsers(totals.bookmarks, totals.bookmarkUsers);
 
       const daily = Array.isArray(stats.daily) ? stats.daily : [];
       renderPostypeStatsClickChart(daily);
@@ -6287,7 +6382,7 @@
           <div class="postype-stats-row">
             <span>${escapeHtml(row.viewed_on)}</span>
             <strong>${formatCount(row.views)}</strong>
-            <small>클릭 ${formatCount(row.click_views)} · 메모 ${formatCount(row.memo_views)} · 발췌 ${formatCount(row.excerpt_views)}</small>
+            <small>클릭 ${formatCount(row.click_views)} · 메모 ${formatCount(row.memo_views)} · 발췌 ${formatCount(row.excerpt_views)} · 발췌 저장 ${formatCount(row.excerpt_saves)} · 북마크 ${formatCount(row.bookmarks)}</small>
           </div>
         `).join("")
         : '<div class="empty">선택한 기간의 조회 기록이 없습니다.</div>';
@@ -6296,7 +6391,7 @@
       els.postypeStatsContent.innerHTML = content.length
         ? content.map((row) => `
           <div class="postype-stats-row">
-            <span><strong>${escapeHtml(row.content_title || "제목 없음")}</strong><br>${row.content_author ? `<small>${escapeHtml(row.content_author)}</small><br>` : ""}<small>${escapeHtml(row.content_url || row.content_id || "")}</small><br><small>클릭 ${formatCount(row.click_views)} · 메모 ${formatCount(row.memo_views)} · 발췌 ${formatCount(row.excerpt_views)}</small></span>
+            <span><strong>${escapeHtml(row.content_title || "제목 없음")}</strong><br>${row.content_author ? `<small>${escapeHtml(row.content_author)}</small><br>` : ""}<small>${escapeHtml(row.content_url || row.content_id || "")}</small><br><small>클릭 ${formatCount(row.click_views)} · 메모 ${formatCount(row.memo_views)} · 발췌 ${formatCount(row.excerpt_views)} · 발췌 저장 ${formatCount(row.excerpt_saves)} · 북마크 ${formatCount(row.bookmarks)}</small></span>
             <strong>${formatCount(row.views)}</strong>
           </div>
         `).join("")
@@ -6436,7 +6531,7 @@
       state.adminSection = next;
       const sectionMeta = {
         hub: ["관리자 모드", "원하는 관리 메뉴를 선택하세요."],
-        stats: ["통계", "클릭·메모·발췌 활동별 조회수를 확인합니다."],
+        stats: ["통계", "클릭·메모·발췌·북마크 활동별 조회수를 확인합니다."],
         postype: ["포타 검색기 관리", "작품과 태그 데이터를 관리합니다."]
       }[next];
       const hubVisible = next === "hub";
@@ -6906,15 +7001,12 @@
       });
       tags.forEach((tag) => tagRow.appendChild(makeTag(tag)));
 
-      const latestLine = document.createElement("span");
-      latestLine.className = "series-latest";
-      latestLine.textContent = `최근 회차: ${normalize(latest["제목"])}`;
       const open = document.createElement("button");
       open.className = "series-open";
       open.type = "button";
       open.textContent = "회차 목록";
       open.setAttribute("aria-label", `${group.name} 회차 목록`);
-      node.querySelector(".library-actions").replaceChildren(latestLine, open);
+      node.querySelector(".library-actions").replaceChildren(open);
       node.addEventListener("click", () => openSeriesModal(group.key, open));
       return node;
     }
@@ -7029,6 +7121,7 @@
         bookmarkButton.classList.add("just-changed");
         showLibraryFeedback(bookmarked ? "북마크에 저장했습니다." : "북마크에서 해제했습니다.");
         updateLibraryEntry(post, { bookmarked, updatedAt: new Date().toISOString() });
+        if (bookmarked) trackPostypeView(post, "bookmark");
       });
       edit.addEventListener("click", () => fillAdminForm(post));
       node.addEventListener("click", (event) => {
@@ -7588,6 +7681,7 @@
       link.download = fileName;
       link.click();
       URL.revokeObjectURL(url);
+      trackPostypeView(state.excerptPost, "excerpt_save");
     }
 
     async function shareExcerptImage() {
@@ -7597,6 +7691,7 @@
       const file = new File([blob], "postype-excerpt.png", { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], title: normalize(els.excerptWorkTitle.value) || "발췌" });
+        trackPostypeView(state.excerptPost, "excerpt_save");
         return;
       }
       await downloadExcerptImage();
@@ -8512,6 +8607,7 @@
       });
       render();
     });
+    els.themeToggle.setAttribute("aria-label", document.documentElement.dataset.theme === "dark" ? "밝은 화면으로" : "어두운 화면으로");
     els.themeToggle.addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
     els.filterReset.addEventListener("click", () => {
       state.query = "";

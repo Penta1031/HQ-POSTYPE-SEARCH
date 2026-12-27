@@ -4302,6 +4302,21 @@
       body:not(.admin-on) .post-card { padding: 10px 12px 4px; }
       body:not(.admin-on) .episode .post-tool-action { width: 32px; }
     }
+    body:not(.admin-on) .list-toolbar { grid-column: 1 / -1; }
+    body:not(.admin-on) .sort-pills { margin-right: -7px; }
+    /* 랜덤 추천: 화면 아래 주사위 */
+    body:not(.admin-on) .random-dock { position: fixed; inset: auto max(16px, calc((100vw - 780px) / 2 - 64px)) calc(16px + env(safe-area-inset-bottom)) auto; z-index: 30; }
+    body:not(.admin-on) .random-toggle { display: grid; place-items: center; width: 48px; height: 48px; min-height: 48px; padding: 0; border: 1px solid var(--line-2); border-radius: 50%; background: var(--panel); color: var(--accent); box-shadow: 0 4px 16px rgba(0, 0, 0, .28); }
+    body:not(.admin-on) .random-toggle:hover { border-color: var(--accent); }
+    .random-toggle svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .random-toggle svg g { fill: currentColor; stroke: none; }
+    body:not(.admin-on) .random-panel { top: auto; bottom: calc(100% + 8px); }
+    @media (prefers-reduced-motion: no-preference) {
+      .random-toggle svg { transition: transform .25s ease-out; }
+      .random-toggle:active svg { transform: rotate(90deg); }
+    }
+    /* 맨 아래 내용이 주사위에 가리지 않게 자리를 남긴다. */
+    body:not(.admin-on) .shell { padding-bottom: 84px; }
   </style>
 </head>
 <body>
@@ -4529,8 +4544,8 @@
         <label class="search">
           <input id="searchInput" type="search" placeholder="제목 · 작가 검색" aria-label="제목 · 작가 검색">
         </label>
-        <div class="filter-panel" id="filterPanel">
-        <button class="filter-heading" id="filterPanelToggle" type="button" aria-expanded="true" aria-controls="filterPanelBody">
+        <div class="filter-panel is-folded" id="filterPanel">
+        <button class="filter-heading" id="filterPanelToggle" type="button" aria-expanded="false" aria-controls="filterPanelBody">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="2.5"></circle><circle cx="8" cy="17" r="2.5"></circle></svg><strong>필터</strong><span class="filter-summary" id="filterSummary"></span><i class="filter-chevron" aria-hidden="true"></i>
         </button>
         <div class="filter-panel-body" id="filterPanelBody">
@@ -4561,7 +4576,9 @@
                 </div>
         </div>
   <div class="random-dock">
-    <button class="random-toggle" id="randomToggle" type="button">랜덤 추천</button>
+    <button class="random-toggle" id="randomToggle" type="button" aria-label="랜덤 추천" title="랜덤 추천">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"></rect><g><circle cx="8.3" cy="8.3" r="1.45"></circle><circle cx="15.7" cy="8.3" r="1.45"></circle><circle cx="12" cy="12" r="1.45"></circle><circle cx="8.3" cy="15.7" r="1.45"></circle><circle cx="15.7" cy="15.7" r="1.45"></circle></g></svg>
+    </button>
     <div class="random-panel" id="randomPanel" hidden>
       <button type="button" id="randomCurrent">현재 조건에서 추천</button>
       <button type="button" id="randomAll">전체에서 추천</button>
@@ -6296,7 +6313,7 @@
       els.filterReset.hidden = !(detail || count(false) || normalize(state.query));
     }
 
-    // 접어 두면 다음에 와도 접힌 채로 연다.
+    // 처음에는 접어 두고, 펼쳐 둔 사람에게는 다음에도 펼쳐서 보여준다.
     function setFilterPanelOpen(open) {
       els.filterPanel.classList.toggle("is-folded", !open);
       els.filterPanelToggle.setAttribute("aria-expanded", String(open));
@@ -8676,7 +8693,7 @@
       buildFilters();
       render();
     });
-    try { setFilterPanelOpen(localStorage.getItem("hq-postype-filter-panel") !== "folded"); } catch (_) {}
+    try { setFilterPanelOpen(localStorage.getItem("hq-postype-filter-panel") === "open"); } catch (_) {}
     els.filterPanelToggle.addEventListener("click", () => {
       const open = els.filterPanel.classList.contains("is-folded");
       setFilterPanelOpen(open);

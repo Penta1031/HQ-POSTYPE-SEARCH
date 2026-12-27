@@ -4317,6 +4317,214 @@
     }
     /* 맨 아래 내용이 주사위에 가리지 않게 자리를 남긴다. */
     body:not(.admin-on) .shell { padding-bottom: 84px; }
+
+    /* 관리자 화면: 공개 화면과 같은 색과 크기 */
+    html[data-theme] body.admin-on {
+      --bg: #fafafa; --panel: #ffffff; --panel-2: #f2f2f3; --text: #1b1b1d; --soft: #3c3c40;
+      --muted: #66666c; --line: #e3e3e6; --line-2: #cfcfd4; --accent: #c80000; --accent-ink: #ffffff; --good: #18713c; --warn: #855500;
+      color-scheme: light; background: var(--bg); color: var(--text);
+    }
+    html[data-theme="dark"] body.admin-on {
+      --bg: #0c0c0d; --panel: #151517; --panel-2: #212124; --text: #f3f3f4; --soft: #d2d2d6;
+      --muted: #a0a0a7; --line: #2a2a2e; --line-2: #404046; --accent: #ff6b6b; --accent-ink: #1a0000; --good: #6fd696; --warn: #f0bd5a;
+      color-scheme: dark;
+    }
+    html[data-theme="light"]:has(body.admin-on) { background: #fafafa; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    body.admin-on .shell { width: 100%; max-width: 780px; padding: 0 16px 120px; }
+    body.admin-on .topbar { padding: 12px 0 8px; }
+    body.admin-on .brand { align-items: center; }
+    body.admin-on h1 { color: var(--text); font-size: 18px; font-weight: 800; letter-spacing: -.035em; }
+    body.admin-on .brand-actions { gap: 0; margin-right: -9px; }
+    body.admin-on .brand-actions .button { width: 36px; min-width: 36px; min-height: 36px; padding: 0; border: 0; background: transparent; color: var(--muted); }
+    body.admin-on .brand-actions .button svg { width: 16px; height: 16px; color: var(--muted); }
+    body.admin-on .brand-actions #libraryToggle, body.admin-on .brand-actions #adminToggle, body.admin-on .layout, body.admin-on .random-dock { display: none; }
+    body.admin-on .admin { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+    body.admin-on :is(button, a, input, select, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .admin-tabs { display: flex; gap: 18px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .admin-tabs button { min-height: 42px; margin-bottom: -1px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .admin-tabs button[aria-current] { border-color: var(--accent); color: var(--text); font-weight: 700; }
+    .admin-tabs b { display: inline-block; min-width: 17px; margin-left: 2px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); font-size: 11px; line-height: 17px; text-align: center; }
+    .admin-tabs b[hidden] { display: none; }
+    .admin-tabs .admin-exit { margin-left: auto; font-size: 12.5px; }
+
+    body.admin-on .button { min-height: 38px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 9px; background: var(--panel); color: var(--text); font-size: 13px; font-weight: 600; box-shadow: none; }
+    body.admin-on .button:hover { border-color: var(--muted); }
+    body.admin-on .button.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+    body.admin-on .button.danger { border-color: transparent; background: transparent; color: var(--accent); }
+    body.admin-on .button:disabled { opacity: .45; cursor: default; }
+    body.admin-on input:not([type="checkbox"]), body.admin-on select, body.admin-on textarea { min-height: 40px; border: 1px solid var(--line-2); border-radius: 9px; background: var(--panel); color: var(--text); font-size: 14px; font-weight: 500; }
+    body.admin-on input[type="checkbox"] { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); background: none; }
+    body.admin-on .admin-note { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    body.admin-on .admin-note:empty { display: none; }
+
+    .admin-searchbar { display: flex; gap: 8px; }
+    .admin-searchbar[hidden], .admin-views[hidden], .admin-tools[hidden], body.admin-on .admin-list-tools[hidden], body.admin-on .admin-filters[hidden] { display: none; }
+    body.admin-on .admin-search { flex: 1; min-width: 0; height: 40px; margin: 0; border: 0; border-radius: 10px; background: var(--panel-2); }
+    body.admin-on .admin-search input { width: 100%; height: 40px; border: 0; background: transparent; font-size: 13.5px; }
+    body.admin-on .admin-searchbar .button { min-height: 40px; }
+    .admin-views { display: flex; gap: 4px; margin-top: 10px; padding: 3px; border-radius: 10px; background: var(--panel-2); }
+    .admin-views button { flex: 1; min-height: 34px; padding: 0 6px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .admin-views button[aria-pressed="true"] { background: var(--bg); color: var(--text); font-weight: 700; }
+    .admin-views b { margin-left: 2px; color: var(--muted); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .admin-views [aria-pressed="true"] b { color: var(--accent); }
+    body.admin-on .admin-list-tools { display: flex; align-items: center; justify-content: flex-start; gap: 12px; min-height: 40px; margin: 6px 0 0; padding: 0; border: 0; background: transparent; }
+    body.admin-on .admin-select-all { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 0 0 1px; border: 0; background: transparent; color: var(--soft); font-size: 12px; font-weight: 600; cursor: pointer; }
+    body.admin-on .admin-sort-pills { display: flex; gap: 0; margin: 0 0 0 auto; padding: 0; border: 0; background: transparent; }
+    body.admin-on .admin-sort-pill { min-height: 36px; padding: 0 6px; border: 0; border-radius: 0; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; }
+    body.admin-on .admin-sort-pill.active { background: transparent; color: var(--text); font-weight: 700; }
+    body.admin-on .admin-filter-toggle { display: inline-flex; align-items: center; width: auto; min-height: 36px; height: 36px; margin: 0; padding: 0; border: 0; background: transparent; }
+    body.admin-on .admin-filter-toggle strong { color: var(--soft); font-size: 12px; font-weight: 600; }
+    body.admin-on .admin-filter-toggle span { width: 6px; height: 6px; margin: -3px 2px 0 6px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; font-size: 0; transform: rotate(45deg); }
+    body.admin-on .admin-filters { margin: 0 0 8px; padding: 4px 14px; border: 0; border-radius: 12px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+    body.admin-on .admin-filter-group { display: block; margin: 0; padding: 8px 0; border: 0; }
+    body.admin-on .admin-filter-group + .admin-filter-group { border-top: 1px solid var(--line); }
+    body.admin-on .admin-filter-label { display: block; margin: 0; color: var(--muted); font-size: 11.5px; font-weight: 600; }
+    body.admin-on .admin-filter-chips { display: flex; flex-wrap: wrap; gap: 0 14px; }
+    body.admin-on .admin-filter-chips .chip { min-height: 32px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--soft); font-size: 12.5px; font-weight: 500; }
+    body.admin-on .admin-filter-chips .chip.active { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+
+    body.admin-on .admin-list { display: block; max-height: none; margin: 0; overflow: visible; border-top: 1px solid var(--line); }
+    body.admin-on .admin-list[hidden] { display: none; }
+    body.admin-on .admin-list-row { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; }
+    body.admin-on .admin-row-check { display: grid; place-items: center; flex: none; width: 34px; min-height: 58px; margin-left: -8px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+    body.admin-on .admin-item { display: block; flex: 1; min-width: 0; min-height: 58px; margin: 0; padding: 9px 4px 9px 0; border: 0; border-radius: 0; background: transparent; text-align: left; }
+    body.admin-on .admin-item-title { display: block; color: var(--text); font-size: 14px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+    body.admin-on .admin-item:hover .admin-item-title { color: var(--accent); }
+    body.admin-on .admin-item-meta { display: block; margin-top: 2px; color: var(--muted); font-size: 11.5px; font-weight: 500; line-height: 1.5; }
+    .admin-read { display: grid; place-items: center; flex: none; min-width: 40px; min-height: 40px; color: var(--muted); font-size: 12px; font-weight: 600; text-decoration: none; }
+    .admin-read:hover { color: var(--text); }
+    .admin-publish { flex: none; min-width: 52px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .admin-publish:disabled { opacity: .55; }
+    body.admin-on .empty { padding: 36px 0; border: 0; background: transparent; color: var(--muted); font-size: 13px; text-align: center; }
+
+    body.admin-on .admin-bulkbar { position: fixed; right: 0; bottom: 0; left: 0; z-index: 40; display: block; margin: 0 auto; width: 100%; max-width: 780px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); border: 1px solid var(--line-2); border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--panel); box-shadow: 0 -6px 24px rgba(0, 0, 0, .25); }
+    body.admin-on .admin-bulkbar[hidden], body.admin-on.admin-editing .admin-bulkbar { display: none; }
+    .admin-bulk-main { display: flex; align-items: center; gap: 6px; }
+    .admin-bulk-main > span { margin-right: auto; color: var(--text); font-size: 13px; font-weight: 700; white-space: nowrap; }
+    body.admin-on .admin-bulk-visibility { display: contents; }
+    body.admin-on .admin-bulk-main .button { width: auto; min-height: 38px; padding: 0 11px; font-size: 12.5px; }
+    .admin-bulk-clear { width: 32px; min-height: 38px; margin-right: -8px; border: 0; background: transparent; color: var(--muted); font-size: 20px; cursor: pointer; }
+    .admin-bulk-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .admin-bulk-edit[hidden] { display: none; }
+    body.admin-on .admin-bulk-edit > * { width: 100%; margin: 0; grid-column: auto; }
+    body.admin-on .admin-bulk-delete { order: 5; }
+    body.admin-on .admin-bulk-apply { order: 6; }
+
+    body.admin-on .admin-multiselect { border: 1px solid var(--line-2); border-radius: 9px; background: var(--panel); }
+    body.admin-on .admin-multiselect summary { min-height: 38px; border: 0; background: transparent; color: var(--text); font-size: 13.5px; font-weight: 500; }
+    body.admin-on .admin-multiselect-options { border-color: var(--line); background: var(--panel); color: var(--text); }
+    body.admin-on .admin-multiselect-options label { color: var(--text); font-size: 13px; font-weight: 500; }
+    body.admin-on .admin-tag-limit-note { color: var(--muted); font-size: 11.5px; }
+
+    /* 수정 창 */
+    body.admin-editing { overflow: hidden; }
+    body.admin-on .admin-editor { position: fixed; inset: 0; z-index: 50; display: grid; justify-items: center; align-items: start; margin: 0; padding: 0; overflow-y: auto; border: 0; background: rgba(0, 0, 0, .55); }
+    body.admin-on .admin-editor[hidden] { display: none; }
+    body.admin-on .admin-editor-card { width: 100%; max-width: 620px; min-height: 100%; margin: 0; padding: 0 16px; border: 0; border-radius: 0; background: var(--bg); box-shadow: none; }
+    body.admin-on .admin-editor-head { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; margin: 0 -16px; padding: 8px 8px 8px 16px; border: 0; border-bottom: 1px solid var(--line); background: var(--bg); }
+    body.admin-on .admin-editor-head h2 { margin: 0; color: var(--text); font-size: 15px; font-weight: 700; }
+    body.admin-on .admin-editor-close { width: 40px; height: 40px; border: 0; background: transparent; color: var(--muted); font-size: 22px; }
+    body.admin-on .admin-editor .admin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; margin: 0; padding: 14px 0 0; }
+    body.admin-on .admin-editor .admin-grid .wide, body.admin-on .admin-editor .admin-grid label:has([name="제목"]), body.admin-on .admin-editor .admin-multi-field, body.admin-on .admin-ai-suggestions { grid-column: 1 / -1; }
+    body.admin-on .admin-editor .label { display: block; margin: 0 0 5px; color: var(--muted); font-size: 12px; font-weight: 600; }
+    body.admin-on .admin-editor input:not([type="checkbox"]), body.admin-on .admin-editor select { width: 100%; min-width: 0; padding: 0 11px; }
+    body.admin-on .admin-link-control { display: flex; gap: 6px; }
+    body.admin-on .admin-link-control input { flex: 1; }
+    body.admin-on .admin-link-control .button { flex: none; width: auto; min-height: 40px; padding: 0 11px; font-size: 12.5px; }
+    body.admin-on .admin-link-control [hidden] { display: none; }
+    body.admin-on .admin-ai-suggestions { padding: 11px 13px; border: 0; border-radius: 10px; background: var(--panel-2); color: var(--soft); font-size: 12.5px; line-height: 1.7; }
+    body.admin-on .admin-ai-suggestions strong { color: var(--text); }
+    body.admin-on .admin-ai-suggestions[hidden] { display: none; }
+    body.admin-on .admin-editor .admin-save-actions { position: sticky; bottom: 0; z-index: 3; display: flex; gap: 8px; margin: 4px -16px 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--line); background: var(--bg); }
+    body.admin-on .admin-editor .admin-save-actions .button { width: auto; min-height: 44px; }
+    body.admin-on .admin-editor .admin-save-actions .primary { order: 3; flex: 1; }
+    body.admin-on .admin-editor .admin-save-actions #adminSaveSeries { order: 2; }
+    body.admin-on .admin-editor .admin-save-actions #deletePost { order: 1; padding: 0 8px; }
+    @media (min-width: 701px) {
+      body.admin-on .admin-editor { padding: 24px; }
+      body.admin-on .admin-editor-card { min-height: 0; border-radius: 14px; overflow: clip; }
+    }
+
+    /* 통계 */
+    body.admin-on .crawler-admin { display: block; margin: 0; }
+    body.admin-on .crawler-admin[hidden], body.admin-on .crawler-section[hidden] { display: none; }
+    body.admin-on .crawler-section { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+    body.admin-on #postypeStatsAdmin > summary { display: none; }
+    body.admin-on .postype-stats-tabs { display: flex; gap: 4px; margin: 0; padding: 3px; border: 0; border-radius: 10px; background: var(--panel-2); }
+    body.admin-on .postype-stats-tab { flex: 1; min-height: 34px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; }
+    body.admin-on .postype-stats-tab.active { background: var(--bg); color: var(--text); font-weight: 700; }
+    body.admin-on .postype-stats-tab::after { content: none; }
+    body.admin-on .postype-stats-datebar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 0; }
+    .stats-presets { display: flex; margin-left: -8px; }
+    .stats-presets button { min-height: 38px; padding: 0 9px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .stats-presets button[aria-pressed="true"] { color: var(--accent); font-weight: 700; }
+    body.admin-on .postype-stats-calendar-toggle { min-height: 36px; padding: 0 12px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+    body.admin-on .postype-stats-calendar-popover { border: 1px solid var(--line-2); border-radius: 12px; background: var(--panel); color: var(--text); }
+    body.admin-on .postype-stats-calendar-popover :is(strong, .postype-calendar-head button) { color: var(--text); }
+    body.admin-on .crawler-status-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 10px 0 0; padding: 6px 0; border-radius: 12px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+    body.admin-on .crawler-stat { min-height: 0; padding: 9px 14px; border: 0; border-radius: 0; background: transparent; }
+    body.admin-on .crawler-stat span { color: var(--muted); font-size: 11.5px; font-weight: 500; }
+    body.admin-on .crawler-stat strong { display: block; margin-top: 1px; color: var(--text); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    body.admin-on .postype-stats-heading { margin: 22px 0 8px; color: var(--text); font-size: 14px; font-weight: 700; }
+    body.admin-on .postype-stats-chart { padding: 8px 6px 2px; border: 0; border-radius: 12px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+    body.admin-on .chart-grid { stroke: var(--line); }
+    body.admin-on .chart-label { fill: var(--muted); }
+    body.admin-on .chart-value { fill: var(--text); }
+    body.admin-on .chart-line { stroke: var(--accent); stroke-width: 2; }
+    body.admin-on .chart-area { fill: var(--accent); opacity: .1; }
+    body.admin-on .postype-stats-controls { margin: 0 0 4px; }
+    body.admin-on .postype-stats-controls .label { display: none; }
+    body.admin-on .postype-stats-controls input { width: 100%; min-height: 38px; border: 0; background: var(--panel-2); font-size: 13px; }
+    body.admin-on .postype-stats-list, body.admin-on .postype-search-rank { display: block; max-height: none; margin: 0; overflow: visible; }
+    body.admin-on .postype-stats-row, body.admin-on .postype-search-rank-row { display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--text); font-size: 13.5px; font-weight: 600; }
+    body.admin-on .postype-stats-row > span { flex: 1; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+    body.admin-on .postype-search-rank-row > span:nth-child(2) { flex: 1; min-width: 0; }
+    body.admin-on .postype-stats-row i, body.admin-on .postype-search-rank-row > span:first-child { flex: none; width: 20px; color: var(--muted); font-size: 12.5px; font-style: normal; font-variant-numeric: tabular-nums; }
+    body.admin-on .postype-stats-row small { display: block; margin-top: 1px; color: var(--muted); font-size: 11.5px; font-weight: 500; }
+    body.admin-on .postype-stats-row > strong { flex: none; color: var(--text); font-size: 14px; font-variant-numeric: tabular-nums; }
+    body.admin-on .postype-search-kind { padding: 1px 6px; border: 0; border-radius: 4px; background: var(--panel-2); color: var(--soft); font-size: 11px; }
+    body.admin-on .postype-search-query { color: var(--text); }
+    body.admin-on .postype-stats-pagination { margin-top: 10px; color: var(--muted); font-size: 12.5px; }
+    body.admin-on .postype-stats-pagination button { min-height: 36px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--panel); color: var(--text); }
+    .stats-daily { margin-top: 18px; }
+    .stats-daily summary { min-height: 40px; color: var(--soft); font-size: 13px; font-weight: 600; line-height: 40px; cursor: pointer; }
+
+    /* 수집·태그 */
+    .admin-tools { display: grid; gap: 14px; }
+    body.admin-on #crawlerStatusAdmin > summary { display: flex; align-items: center; justify-content: space-between; padding: 0; border: 0; background: transparent; pointer-events: none; }
+    body.admin-on .crawler-section-head::after { content: none; }
+    body.admin-on #crawlerStatusAdmin > summary strong, body.admin-on .admin-vocabulary > summary { color: var(--text); font-size: 14px; font-weight: 700; }
+    body.admin-on #crawlerStatusAdmin > summary span { color: var(--muted); font-size: 12.5px; }
+    body.admin-on .admin-run-actions { display: flex; gap: 8px; margin: 0; }
+    body.admin-on .admin-run-actions .button { flex: 1; min-height: 42px; }
+    body.admin-on .admin-vocabulary { margin: 10px 0 0; padding: 0; border: 0; background: transparent; }
+    body.admin-on .admin-vocabulary > summary { padding: 0; list-style: none; pointer-events: none; }
+    body.admin-on .admin-vocabulary > summary::-webkit-details-marker { display: none; }
+    body.admin-on .admin-vocabulary-body { padding: 10px 0 0; border: 0; }
+    body.admin-on .admin-vocabulary-controls { display: flex; gap: 8px; }
+    body.admin-on .admin-vocabulary-controls select { flex: none; width: 92px; padding: 0 10px; }
+    body.admin-on .admin-vocabulary-controls input { flex: 1; min-width: 0; padding: 0 11px; }
+    body.admin-on .admin-vocabulary-controls .button { flex: none; width: auto; min-height: 40px; }
+    body.admin-on .admin-vocabulary-options { gap: 6px; margin-top: 12px; }
+    body.admin-on .admin-vocabulary-option { min-height: 32px; padding: 0 2px 0 11px; border: 0; border-radius: 8px; background: var(--panel-2); color: var(--text); font-size: 12.5px; font-weight: 500; }
+    body.admin-on .admin-vocabulary-remove { width: 28px; min-height: 32px; border: 0; background: transparent; color: var(--muted); }
+    body.admin-on .admin-vocabulary-note { color: var(--muted); font-size: 12px; }
+    .admin-toast { border-color: #404046; border-radius: 10px; }
+    /* 이 안의 수정 창과 선택 막대가 화면 전체를 기준으로 뜨게 한다. */
+    body.admin-on .admin, body.admin-on .shell { transform: none; filter: none; backdrop-filter: none; -webkit-backdrop-filter: none; contain: none; }
+    body.admin-on .admin-run-actions [hidden] { display: none; }
+    body.admin-on .admin-editor-card { max-height: none; overflow: visible; }
+    body.admin-on .admin-editor .admin-save-actions { align-self: end; width: calc(100% + 32px); }
+    body.admin-on .admin-bulk-edit .admin-multiselect { position: relative; }
+    body.admin-on .admin-bulk-edit .admin-multiselect-options { position: absolute; right: 0; bottom: calc(100% + 6px); left: auto; top: auto; width: min(320px, calc(100vw - 28px)); max-height: 45vh; overflow-y: auto; border: 1px solid var(--line-2); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
+    body.admin-on .brand-actions [aria-label="관리자 로그인"] { display: none; }
+    body.admin-on .postype-stats-pagination { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 0; border: 0; background: transparent; }
+    body.admin-on .postype-stats-pagination[hidden], body.admin-on .postype-stats-pagination:has(#postypeStatsPrevious:disabled):has(#postypeStatsNext:disabled) { display: none; }
+    body.admin-on .postype-stats-pagination button { width: auto; padding: 0 16px; font-size: 12.5px; text-align: center; }
+    body.admin-on .postype-search-rank-row { font-size: 13.5px; }
+    body.admin-on .postype-search-rank-row :is(strong, .postype-search-query) { font-size: 13.5px; }
   </style>
 </head>
 <body>
@@ -4355,21 +4563,57 @@
     </header>
 
     <section class="admin panel" id="adminPanel" hidden>
-      <div class="admin-head">
-        <div>
-          <strong id="adminSectionTitle">관리자 모드</strong>
-          <p class="admin-note" id="adminSectionNote">원하는 관리 메뉴를 선택하세요.</p>
-        </div>
-      </div>
-      <button class="admin-back" id="adminBackButton" type="button">‹ 관리자 선택</button>
-      <div class="admin-run-actions" hidden>
-        <button class="button primary crawler-manual" id="newPostButton" type="button">+ 글 수동 추가</button>
-        <div class="admin-secondary-actions">
-          <button class="button" id="adminRefreshButton" type="button">데이터 새로고침</button>
-          <button class="button" id="runCrawlerButton" type="button">수동 크롤링 실행</button>
-        </div>
-      </div>
+      <strong id="adminSectionTitle" class="sr-only">관리자 모드</strong>
+      <nav class="admin-tabs" aria-label="관리자 메뉴">
+        <button type="button" data-admin-tab="postype">글 관리 <b id="adminPendingBadge" hidden></b></button>
+        <button type="button" data-admin-tab="stats">통계</button>
+        <button type="button" data-admin-tab="tools">수집·태그</button>
+        <button class="admin-exit" id="adminBackButton" type="button">나가기</button>
+      </nav>
       <div class="crawler-admin" id="crawlerAdmin">
+        <details class="crawler-section" id="postypeStatsAdmin" open>
+          <summary class="crawler-section-head">
+            <strong>포타 통계</strong>
+            <span id="postypeStatsRangeLabel">전일</span>
+          </summary>
+          <div class="postype-stats-tabs" role="tablist" aria-label="포타 통계 종류">
+            <button class="postype-stats-tab active" id="postypeViewStatsTab" type="button" role="tab" aria-selected="true" data-stats-section="views">조회 통계</button>
+            <button class="postype-stats-tab" id="postypeSearchStatsTab" type="button" role="tab" aria-selected="false" data-stats-section="searches">검색 통계</button>
+          </div>
+          <div class="postype-stats-datebar">
+            <div class="stats-presets" id="statsPresets" role="group" aria-label="기간">
+              <button type="button" data-days="1">오늘</button><button type="button" data-days="7">7일</button><button type="button" data-days="30">30일</button>
+            </div>
+            <button class="button postype-stats-calendar-toggle" id="postypeStatsCalendarToggle" type="button" aria-expanded="false"><span id="postypeStatsDateLabel">전일</span></button>
+          </div>
+          <div class="postype-stats-calendar-popover" id="postypeStatsCalendar" hidden>
+            <div class="postype-calendar-head"><button id="postypeCalendarPrevious" type="button" aria-label="이전 달">‹</button><strong id="postypeCalendarMonth"></strong><button id="postypeCalendarNext" type="button" aria-label="다음 달">›</button></div>
+            <div class="postype-calendar-week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+            <div class="postype-calendar-days" id="postypeCalendarDays"></div>
+            <div class="postype-calendar-selection"><span>시작 <strong id="postypeCalendarStart"></strong></span><span>~</span><span>종료 <strong id="postypeCalendarEnd"></strong></span></div>
+            <div class="postype-calendar-actions"><button class="button" id="postypeCalendarCancel" type="button">취소</button><button class="button primary" id="postypeCalendarApply" type="button">기간 적용</button></div>
+          </div>
+          <input id="postypeStatsFrom" type="hidden"><input id="postypeStatsTo" type="hidden">
+          <section class="postype-stats-panel" id="postypeViewStatsPanel">
+            <div class="crawler-status-grid"><div class="crawler-stat"><span>전체</span><strong id="postypeStatsTabViews">0건</strong></div><div class="crawler-stat"><span>클릭</span><strong id="postypeStatsContentViews">0건</strong></div><div class="crawler-stat"><span>메모</span><strong id="postypeStatsContentTotal">0건</strong></div><div class="crawler-stat"><span>발췌</span><strong id="postypeStatsLastViewed">0건</strong></div><div class="crawler-stat"><span>발췌 저장</span><strong id="postypeStatsExcerptSaves">0건</strong></div><div class="crawler-stat"><span>북마크</span><strong id="postypeStatsBookmarks">0건</strong></div></div>
+            <h3 class="postype-stats-heading">날짜별 클릭</h3><div class="postype-stats-chart" id="postypeStatsClickChart"></div>
+            <h3 class="postype-stats-heading">많이 본 글</h3>
+            <div class="postype-stats-controls"><label class="wide"><span class="label">제목 / 작가 검색</span><input id="postypeStatsQuery" type="search" placeholder="제목 또는 작가 검색"></label></div>
+<div class="postype-stats-list" id="postypeStatsContent"></div>
+            <nav class="postype-stats-pagination" id="postypeStatsPagination" aria-label="글별 조회수 페이지" hidden><button id="postypeStatsPrevious" type="button">이전</button><span id="postypeStatsPageIndicator">1 / 1</span><button id="postypeStatsNext" type="button">다음</button></nav>
+            <details class="stats-daily"><summary>날짜별로 보기</summary><div class="postype-stats-list" id="postypeStatsDaily"></div></details>
+          </section>
+          <section class="postype-stats-panel" id="postypeSearchStatsPanel" hidden>
+            <div class="crawler-status-grid"><div class="crawler-stat"><span>검색 횟수</span><strong id="postypeSearchTotal">0건</strong></div><div class="crawler-stat"><span>검색 방문자</span><strong id="postypeSearchVisitors">0명</strong></div><div class="crawler-stat"><span>결과 없음</span><strong id="postypeSearchZero">0건</strong></div></div>
+            <div class="postype-stats-heading" style="display:flex;align-items:end"><span>많이 검색한 조건</span><label style="margin-left:auto"><span class="label">표시</span><select id="postypeSearchLimit"><option value="5">5개</option><option value="10">10개</option><option value="20" selected>20개</option></select></label></div>
+            <div class="postype-search-rank" id="postypeSearchTop"></div>
+            <h3 class="postype-stats-heading">많이 선택한 개별 필터</h3><div class="postype-search-rank" id="postypeSearchFilters"></div>
+            <h3 class="postype-stats-heading">검색 기록</h3><div class="postype-stats-list" id="postypeSearchRecent"></div>
+          </section>
+          <p class="admin-note" id="postypeStatsMessage" role="status" aria-live="polite"></p>
+        </details>
+      </div>
+      <div class="admin-tools" id="adminTools" hidden>
         <details class="crawler-section" id="crawlerStatusAdmin" open hidden>
           <summary class="crawler-section-head">
             <strong>크롤링 상태</strong>
@@ -4385,50 +4629,11 @@
           </div>
           <p class="admin-note" id="crawlerRunMessage" role="status" aria-live="polite"></p>
         </details>
-        <details class="crawler-section" id="postypeStatsAdmin" open>
-          <summary class="crawler-section-head">
-            <strong>포타 통계</strong>
-            <span id="postypeStatsRangeLabel">전일</span>
-          </summary>
-          <div class="postype-stats-tabs" role="tablist" aria-label="포타 통계 종류">
-            <button class="postype-stats-tab active" id="postypeViewStatsTab" type="button" role="tab" aria-selected="true" data-stats-section="views">조회 통계</button>
-            <button class="postype-stats-tab" id="postypeSearchStatsTab" type="button" role="tab" aria-selected="false" data-stats-section="searches">검색 통계</button>
-          </div>
-          <div class="postype-stats-datebar">
-            <button class="button postype-stats-calendar-toggle" id="postypeStatsCalendarToggle" type="button" aria-expanded="false">▣ <span id="postypeStatsDateLabel">전일</span></button>
-          </div>
-          <div class="postype-stats-calendar-popover" id="postypeStatsCalendar" hidden>
-            <div class="postype-calendar-head"><button id="postypeCalendarPrevious" type="button" aria-label="이전 달">‹</button><strong id="postypeCalendarMonth"></strong><button id="postypeCalendarNext" type="button" aria-label="다음 달">›</button></div>
-            <div class="postype-calendar-week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
-            <div class="postype-calendar-days" id="postypeCalendarDays"></div>
-            <div class="postype-calendar-selection"><span>시작 <strong id="postypeCalendarStart"></strong></span><span>~</span><span>종료 <strong id="postypeCalendarEnd"></strong></span></div>
-            <div class="postype-calendar-actions"><button class="button" id="postypeCalendarCancel" type="button">취소</button><button class="button primary" id="postypeCalendarApply" type="button">기간 적용</button></div>
-          </div>
-          <input id="postypeStatsFrom" type="hidden"><input id="postypeStatsTo" type="hidden">
-          <section class="postype-stats-panel" id="postypeViewStatsPanel">
-            <div class="postype-stats-controls"><label class="wide"><span class="label">제목 / 작가 검색</span><input id="postypeStatsQuery" type="search" placeholder="제목 또는 작가 검색"></label></div>
-            <div class="crawler-status-grid"><div class="crawler-stat"><span>전체</span><strong id="postypeStatsTabViews">0건</strong></div><div class="crawler-stat"><span>클릭</span><strong id="postypeStatsContentViews">0건</strong></div><div class="crawler-stat"><span>메모</span><strong id="postypeStatsContentTotal">0건</strong></div><div class="crawler-stat"><span>발췌 열기</span><strong id="postypeStatsLastViewed">0건</strong></div><div class="crawler-stat"><span>발췌 저장·공유</span><strong id="postypeStatsExcerptSaves">0건</strong></div><div class="crawler-stat"><span>북마크</span><strong id="postypeStatsBookmarks">0건</strong></div></div>
-            <h3 class="postype-stats-heading">기간별 클릭수</h3><div class="postype-stats-chart" id="postypeStatsClickChart"></div>
-            <h3 class="postype-stats-heading">데일리 조회수</h3><div class="postype-stats-list" id="postypeStatsDaily"></div>
-            <h3 class="postype-stats-heading">글별 조회수</h3><div class="postype-stats-list" id="postypeStatsContent"></div>
-            <nav class="postype-stats-pagination" id="postypeStatsPagination" aria-label="글별 조회수 페이지" hidden><button id="postypeStatsPrevious" type="button">이전</button><span id="postypeStatsPageIndicator">1 / 1</span><button id="postypeStatsNext" type="button">다음</button></nav>
-          </section>
-          <section class="postype-stats-panel" id="postypeSearchStatsPanel" hidden>
-            <div class="crawler-status-grid"><div class="crawler-stat"><span>검색 횟수</span><strong id="postypeSearchTotal">0건</strong></div><div class="crawler-stat"><span>검색 방문자</span><strong id="postypeSearchVisitors">0명</strong></div><div class="crawler-stat"><span>결과 없음</span><strong id="postypeSearchZero">0건</strong></div></div>
-            <div class="postype-stats-heading" style="display:flex;align-items:end"><span>많이 검색한 조건</span><label style="margin-left:auto"><span class="label">표시</span><select id="postypeSearchLimit"><option value="5">5개</option><option value="10">10개</option><option value="20" selected>20개</option></select></label></div>
-            <div class="postype-search-rank" id="postypeSearchTop"></div>
-            <h3 class="postype-stats-heading">많이 선택한 개별 필터</h3><div class="postype-search-rank" id="postypeSearchFilters"></div>
-            <h3 class="postype-stats-heading">검색 기록</h3><div class="postype-stats-list" id="postypeSearchRecent"></div>
-          </section>
-          <p class="admin-note" id="postypeStatsMessage" role="status" aria-live="polite"></p>
-        </details>
-      </div>
-      <label class="admin-search" hidden>
-        <input id="adminSearchInput" type="search" placeholder="관리자 목록에서 제목 · 작가 검색">
-      </label>
-      <button class="filter-title admin-filter-toggle" id="adminFilterToggle" type="button" hidden><strong>필터</strong><span id="adminFilterCaret">펼치기</span></button>
-      <div class="admin-filters is-collapsed" id="adminFilterMount" hidden></div>
-      <details class="admin-vocabulary" id="adminVocabulary" hidden>
+        <div class="admin-run-actions">
+          <button class="button" id="runCrawlerButton" type="button">지금 수집하기</button>
+          <button class="button" id="adminRefreshButton" type="button" hidden>데이터 새로고침</button>
+        </div>
+      <details class="admin-vocabulary" id="adminVocabulary" open hidden>
         <summary>필터 단어 관리</summary>
         <div class="admin-vocabulary-body">
           <div class="admin-vocabulary-controls">
@@ -4442,16 +4647,40 @@
           <p class="admin-vocabulary-note">목록에서 삭제해도 기존 글에 저장된 값은 그대로 유지됩니다.</p>
         </div>
       </details>
+      </div>
+      <div class="admin-searchbar" hidden>
+      <label class="admin-search">
+        <input id="adminSearchInput" type="search" placeholder="제목 · 작가 검색" aria-label="관리자 목록에서 제목 · 작가 검색">
+      </label>
+      <button class="button" id="newPostButton" type="button">＋ 추가</button>
+      </div>
+      <div class="admin-views" id="adminViews" role="group" aria-label="공개 상태" hidden>
+        <button type="button" data-admin-view="pending">확인 대기 <b></b></button>
+        <button type="button" data-admin-view="public">공개 <b></b></button>
+        <button type="button" data-admin-view="all">전체 <b></b></button>
+      </div>
       <div class="admin-list-tools" hidden>
-        <span>목록 정렬</span>
+        <label class="admin-select-all"><input id="adminSelectAll" type="checkbox"><span>전체 선택</span></label>
         <div class="admin-sort-pills" id="adminSortButtons">
           <button class="admin-sort-pill active" type="button" data-admin-sort="date-desc">최신순</button>
           <button class="admin-sort-pill" type="button" data-admin-sort="date-asc">과거순</button>
           <button class="admin-sort-pill" type="button" data-admin-sort="title-asc">제목순</button>
         </div>
+        <button class="filter-title admin-filter-toggle" id="adminFilterToggle" type="button"><strong>필터</strong><span id="adminFilterCaret">펼치기</span></button>
       </div>
-      <div class="admin-bulkbar" hidden>
-        <label class="admin-select-all"><input id="adminSelectAll" type="checkbox"><span id="adminSelectedCount">0개 선택</span></label>
+      <div class="admin-filters is-collapsed" id="adminFilterMount" hidden></div>
+      <div class="admin-list" id="adminList" hidden></div>
+      <div class="admin-bulkbar" id="adminBulkbar" hidden>
+        <div class="admin-bulk-main">
+          <span id="adminSelectedCount">0개 선택</span>
+          <div class="admin-bulk-visibility">
+            <button class="button" id="adminBulkShow" type="button" disabled>공개</button>
+            <button class="button" id="adminBulkHide" type="button" disabled>비공개</button>
+          </div>
+          <button class="button" id="adminBulkMore" type="button" aria-expanded="false" aria-controls="adminBulkEdit">더 바꾸기</button>
+          <button class="admin-bulk-clear" id="adminBulkClear" type="button" aria-label="선택 풀기">×</button>
+        </div>
+        <div class="admin-bulk-edit" id="adminBulkEdit" hidden>
         <select class="admin-bulk-field" id="adminBulkField" aria-label="일괄 수정할 항목">
           <option value="">수정 항목 선택</option>
           <option>노출상태</option><option>카테고리</option><option>가격</option><option>성인</option><option>장르</option><option>키워드</option><option>시리즈여부</option><option>연재상태</option><option>스포일러</option>
@@ -4460,14 +4689,10 @@
           <summary><span id="adminBulkValueSummary">먼저 수정 항목을 선택하세요</span></summary>
           <div class="admin-multiselect-options" id="adminBulkValueOptions"></div>
         </details>
-        <button class="button primary admin-bulk-apply" id="adminBulkApply" type="button" disabled>선택값으로 일괄 교체</button>
-        <div class="admin-bulk-visibility">
-          <button class="button" id="adminBulkShow" type="button" disabled>선택 공개</button>
-          <button class="button" id="adminBulkHide" type="button" disabled>선택 비공개</button>
+        <button class="button primary admin-bulk-apply" id="adminBulkApply" type="button" disabled>이 값으로 바꾸기</button>
+        <button class="button danger admin-bulk-delete" id="adminBulkDelete" type="button" disabled>삭제</button>
         </div>
-        <button class="button danger admin-bulk-delete" id="adminBulkDelete" type="button" disabled>선택한 글 삭제</button>
       </div>
-      <div class="admin-list" id="adminList" hidden></div>
       <div class="admin-editor" id="adminEditor" hidden>
         <section class="admin-editor-card">
           <div class="admin-editor-head">
@@ -4480,6 +4705,7 @@
             <input type="hidden" name="_originalSeriesName">
             <label><span class="label">제목</span><input name="제목" required></label>
             <label><span class="label">작가</span><input name="작가"></label>
+            <label><span class="label">날짜</span><input name="날짜" type="date"></label>
             <label class="wide">
               <span class="label">링크</span>
               <span class="admin-link-control">
@@ -4488,7 +4714,6 @@
                 <a class="button admin-link-open" id="openPostLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="포스타입 글 새 창에서 열기" title="포스타입 글 새 창에서 열기" hidden>↗</a>
               </span>
             </label>
-            <label><span class="label">날짜</span><input name="날짜" type="date"></label>
             <label><span class="label">노출상태</span><select name="관리자검수"><option value="Y">노출</option><option value="">비공개</option></select></label>
             <label><span class="label">카테고리</span><select name="카테고리"><option>글</option><option>그림</option><option>기타</option></select></label>
             <label><span class="label">유료</span><select name="유료"><option value="X">무료</option><option value="O">유료</option></select></label>
@@ -4942,7 +5167,7 @@
     const ADMIN_FIELD_TAG_GROUPS = { "엔딩": "스포일러" };
 
     const PUBLIC_FILTER_GROUPS = ["카테고리", "가격", "성인", "시리즈여부", "장르", "키워드", "스포일러"];
-    const ADMIN_FILTER_GROUPS = ["노출상태", ...PUBLIC_FILTER_GROUPS];
+    const ADMIN_FILTER_GROUPS = [...PUBLIC_FILTER_GROUPS];
     // 검색창 아래에 항상 보이는 필터. 나머지는 접어 둔다.
     const QUICK_FILTER_GROUPS = new Set(["카테고리", "가격", "성인", "시리즈여부"]);
     const POSTS_PER_PAGE = 24;
@@ -6026,6 +6251,7 @@
         state.posts = mergeSheetAndLocal(SAMPLE_POSTS);
         updateSeriesStats();
         els.status.textContent = `${error.message} 이전 저장소 데이터는 표시하지 않습니다.`;
+        if (document.body.classList.contains("admin-on")) showAdminResult(`글을 불러오지 못했습니다: ${error.message}`, "error");
       }
       buildFilters();
       buildAdminFilters();
@@ -6381,7 +6607,7 @@
 
     function resetPostypeStatsRange() {
       if (!els.postypeStatsFrom || !els.postypeStatsTo) return;
-      els.postypeStatsFrom.value = kstDate(0);
+      els.postypeStatsFrom.value = kstDate(-6);
       els.postypeStatsTo.value = kstDate(0);
       if (els.postypeStatsQuery) els.postypeStatsQuery.value = "";
       updatePostypeStatsDateLabel();
@@ -6454,25 +6680,17 @@
 
       const daily = Array.isArray(stats.daily) ? stats.daily : [];
       renderPostypeStatsClickChart(daily);
+      const activity = (row) => [["클릭", row.click_views], ["북마크", row.bookmarks], ["발췌", row.excerpt_views], ["발췌 저장", row.excerpt_saves], ["메모", row.memo_views]]
+        .filter(([, count]) => Number(count) > 0).map(([label, count]) => `${label} ${formatCount(count, "")}`).join(" · ");
       els.postypeStatsDaily.innerHTML = daily.length
-        ? daily.map((row) => `
-          <div class="postype-stats-row">
-            <span>${escapeHtml(row.viewed_on)}</span>
-            <strong>${formatCount(row.views)}</strong>
-            <small>클릭 ${formatCount(row.click_views)} · 메모 ${formatCount(row.memo_views)} · 발췌 ${formatCount(row.excerpt_views)} · 발췌 저장 ${formatCount(row.excerpt_saves)} · 북마크 ${formatCount(row.bookmarks)}</small>
-          </div>
-        `).join("")
-        : '<div class="empty">선택한 기간의 조회 기록이 없습니다.</div>';
+        ? daily.map((row) => `<div class="postype-stats-row"><span>${escapeHtml(row.viewed_on)}<small>${activity(row)}</small></span><strong>${formatCount(row.views, "")}</strong></div>`).join("")
+        : '<div class="empty">이 기간에는 기록이 없습니다.</div>';
 
       const content = Array.isArray(stats.content) ? stats.content : [];
+      const firstRank = state.postypeStatsPage * POSTYPE_STATS_PAGE_SIZE + 1;
       els.postypeStatsContent.innerHTML = content.length
-        ? content.map((row) => `
-          <div class="postype-stats-row">
-            <span><strong>${escapeHtml(row.content_title || "제목 없음")}</strong><br>${row.content_author ? `<small>${escapeHtml(row.content_author)}</small><br>` : ""}<small>${escapeHtml(row.content_url || row.content_id || "")}</small><br><small>클릭 ${formatCount(row.click_views)} · 메모 ${formatCount(row.memo_views)} · 발췌 ${formatCount(row.excerpt_views)} · 발췌 저장 ${formatCount(row.excerpt_saves)} · 북마크 ${formatCount(row.bookmarks)}</small></span>
-            <strong>${formatCount(row.views)}</strong>
-          </div>
-        `).join("")
-        : '<div class="empty">아직 집계된 글 열람 기록이 없습니다.</div>';
+        ? content.map((row, index) => `<div class="postype-stats-row"><i>${firstRank + index}</i><span>${escapeHtml(row.content_title || "제목 없음")}<small>${[escapeHtml(row.content_author || ""), activity(row)].filter(Boolean).join(" · ")}</small></span><strong>${formatCount(row.views, "")}</strong></div>`).join("")
+        : '<div class="empty">이 기간에는 기록이 없습니다.</div>';
 
       renderPostypeStatsPagination();
       els.postypeStatsMessage.textContent = "";
@@ -6508,7 +6726,10 @@
       const from = els.postypeStatsFrom.value;
       const to = els.postypeStatsTo.value;
       const label = from === to ? from : `${from} ~ ${to}`;
-      els.postypeStatsDateLabel.textContent = label;
+      els.postypeStatsDateLabel.textContent = from === to ? from.slice(5) : `${from.slice(5)} ~ ${to.slice(5)}`;
+      document.querySelectorAll("#statsPresets button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(to === kstDate(0) && from === kstDate(1 - Number(button.dataset.days))));
+      });
       els.postypeStatsRangeLabel.textContent = label;
     }
 
@@ -6603,49 +6824,66 @@
       });
     }
 
-    function setAdminSection(section = "hub") {
-      const next = ["stats", "postype"].includes(section) ? section : "hub";
+    function setAdminSection(section = "postype") {
+      const next = ["stats", "tools"].includes(section) ? section : "postype";
       state.adminSection = next;
-      const sectionMeta = {
-        hub: ["관리자 모드", "원하는 관리 메뉴를 선택하세요."],
-        stats: ["통계", "클릭·메모·발췌·북마크 활동별 조회수를 확인합니다."],
-        postype: ["포타 검색기 관리", "작품과 태그 데이터를 관리합니다."]
-      }[next];
-      const hubVisible = next === "hub";
-      const statsVisible = next === "stats";
-      const postypeVisible = next === "postype";
-      const statsElements = ["#postypeStatsAdmin"];
-      const postypeElements = [
-        ".admin-run-actions",
-        "#crawlerStatusAdmin",
-        ".admin-search",
-        "#adminFilterToggle",
-        "#adminFilterMount",
-        "#adminVocabulary",
-        ".admin-list-tools",
-        ".admin-bulkbar",
-        "#adminList"
-      ];
-      if (els.adminSectionTitle) els.adminSectionTitle.textContent = sectionMeta[0];
-      if (els.adminSectionNote) els.adminSectionNote.textContent = sectionMeta[1];
       const adminActive = document.body.classList.contains("admin-on");
-      document.body.classList.toggle("admin-stats-view", statsVisible && adminActive);
-      if (els.adminPanel) els.adminPanel.hidden = hubVisible || !adminActive;
-      if (els.adminSectionModal) els.adminSectionModal.hidden = !(hubVisible && adminActive);
-      const crawlerAdmin = document.querySelector("#crawlerAdmin");
-      if (crawlerAdmin) crawlerAdmin.hidden = hubVisible;
-      statsElements.forEach((selector) => {
+      const show = (selectors, visible) => selectors.forEach((selector) => {
         const element = document.querySelector(selector);
-        if (element) element.hidden = !statsVisible;
+        if (element) element.hidden = !visible;
       });
-      postypeElements.forEach((selector) => {
-        const element = document.querySelector(selector);
-        if (element) element.hidden = !postypeVisible;
+      els.adminSectionTitle.textContent = { postype: "글 관리", stats: "통계", tools: "수집과 태그" }[next];
+      document.body.classList.toggle("admin-stats-view", next === "stats" && adminActive);
+      els.adminPanel.hidden = !adminActive;
+      els.adminSectionModal.hidden = true;
+      document.querySelectorAll("[data-admin-tab]").forEach((tab) => {
+        if (tab.dataset.adminTab === next) tab.setAttribute("aria-current", "page");
+        else tab.removeAttribute("aria-current");
       });
-      if (hubVisible) closeAdminEditor();
-      if (statsVisible) {
-        closeAdminEditor();
-        loadPostypeStats();
+      show(["#crawlerAdmin", "#postypeStatsAdmin"], next === "stats");
+      show(["#adminTools", "#crawlerStatusAdmin", "#adminVocabulary"], next === "tools");
+      show([".admin-searchbar", "#adminViews", ".admin-list-tools", "#adminFilterMount", "#adminList"], next === "postype");
+      if (next !== "postype") closeAdminEditor();
+      updateAdminBulkControls();
+      if (next === "stats") loadPostypeStats();
+    }
+
+    // 확인 대기, 공개, 전체를 오간다. 대기 중인 글이 있으면 그것부터 보여준다.
+    function setAdminView(view) {
+      state.adminView = view;
+      const status = { pending: "미노출", public: "노출" }[view];
+      if (status) state.adminActive["노출상태"] = new Set([status]);
+      else delete state.adminActive["노출상태"];
+      state.adminSelected.clear();
+      renderAdminList();
+    }
+
+    function updateAdminCounts() {
+      const pending = state.posts.filter((post) => !postFlag(post["관리자검수"])).length;
+      const counts = { pending, public: state.posts.length - pending, all: state.posts.length };
+      document.querySelectorAll("[data-admin-view]").forEach((button) => {
+        button.querySelector("b").textContent = counts[button.dataset.adminView].toLocaleString("ko-KR");
+        button.setAttribute("aria-pressed", String(button.dataset.adminView === (state.adminView || "all")));
+      });
+      const badge = document.querySelector("#adminPendingBadge");
+      badge.hidden = !pending;
+      badge.textContent = pending;
+    }
+
+    async function publishPost(post, button) {
+      button.disabled = true;
+      button.textContent = "공개 중";
+      try {
+        await requestAdminFunction("set_visibility", { ...adminPostRef(post), visible: true });
+        post["관리자검수"] = "Y";
+        state.adminSelected.delete(adminPostKey(post));
+        updateSeriesStats();
+        render();
+        showAdminResult(`‘${normalize(post["제목"])}’을(를) 공개했습니다.`);
+      } catch (error) {
+        button.disabled = false;
+        button.textContent = "공개";
+        showAdminResult(`공개하지 못했습니다: ${error.message}`, "error");
       }
     }
 
@@ -6805,6 +7043,7 @@
 
     function renderAdminList() {
       renderAuthorAccounts();
+      updateAdminCounts();
       els.adminList.innerHTML = "";
       const validKeys = new Set(state.posts.map(adminPostKey));
       state.adminSelected = new Set([...state.adminSelected].filter((key) => validKeys.has(key)));
@@ -6820,7 +7059,7 @@
         return;
       }
       if (!posts.length) {
-        els.adminList.innerHTML = `<div class="empty">관리자 검색 결과가 없습니다.</div>`;
+        els.adminList.innerHTML = `<div class="empty">${state.adminView === "pending" && !query ? "확인할 새 글이 없습니다." : "조건에 맞는 글이 없습니다."}</div>`;
         return;
       }
       posts.forEach((post) => {
@@ -6844,11 +7083,30 @@
         button.className = "admin-item";
         button.type = "button";
         button.innerHTML = `
-          <span class="admin-item-title">${escapeHtml(normalize(post["제목"]) || "제목 없음")}${reviewed ? "" : '<span class="admin-new-badge">신규 · 비공개</span>'}</span>
-          <span class="admin-item-meta">${escapeHtml([post["날짜"], post["작가"], reviewed ? "노출" : "비공개"].map(normalize).filter(Boolean).join(" · ") || "정보 없음")}</span>
+          <span class="admin-item-title">${escapeHtml(normalize(post["제목"]) || "제목 없음")}</span>
+          <span class="admin-item-meta">${escapeHtml([post["날짜"], post["작가"], reviewed || state.adminView === "pending" ? "" : "비공개", truthyMark(post["성인"]) ? "성인" : "", splitTags(post["장르"]).slice(0, 3).map((tag) => `#${tag}`).join(" ")].map(normalize).filter(Boolean).join(" · ") || "정보 없음")}</span>
         `;
         button.addEventListener("click", () => fillAdminForm(post, row));
         row.append(checkLabel, button);
+        if (normalize(post["링크"])) {
+          const read = document.createElement("a");
+          read.className = "admin-read";
+          read.href = post["링크"];
+          read.target = "_blank";
+          read.rel = "noopener noreferrer";
+          read.textContent = "원문";
+          read.setAttribute("aria-label", `${normalize(post["제목"])} 원문 새 창에서 열기`);
+          row.appendChild(read);
+        }
+        if (!reviewed) {
+          const publish = document.createElement("button");
+          publish.className = "admin-publish";
+          publish.type = "button";
+          publish.textContent = "공개";
+          publish.setAttribute("aria-label", `${normalize(post["제목"])} 공개`);
+          publish.addEventListener("click", () => publishPost(post, publish));
+          row.appendChild(publish);
+        }
         els.adminList.appendChild(row);
       });
     }
@@ -6871,6 +7129,12 @@
       const visibleKeys = state.adminVisiblePosts.map(adminPostKey).filter(Boolean);
       const visibleSelected = visibleKeys.filter((key) => state.adminSelected.has(key)).length;
       els.adminSelectedCount.textContent = `${count}개 선택`;
+      const bulkbar = document.querySelector("#adminBulkbar");
+      bulkbar.hidden = !count || state.adminSection !== "postype" || !document.body.classList.contains("admin-on");
+      if (bulkbar.hidden) {
+        document.querySelector("#adminBulkEdit").hidden = true;
+        document.querySelector("#adminBulkMore").setAttribute("aria-expanded", "false");
+      }
       els.adminSelectAll.checked = Boolean(visibleKeys.length && visibleSelected === visibleKeys.length);
       els.adminSelectAll.indeterminate = visibleSelected > 0 && visibleSelected < visibleKeys.length;
       els.adminBulkApply.disabled = count === 0
@@ -7821,9 +8085,8 @@
     }
 
     function placeAdminEditor(anchor) {
-      if (anchor) {
-        anchor.insertAdjacentElement("afterend", els.adminEditor);
-      }
+      // 수정 창은 화면 위에 따로 뜬다.
+      document.body.classList.add("admin-editing");
     }
 
     function syncAdminMultiValue(details) {
@@ -8307,6 +8570,7 @@
       syncAdminReadLink();
       renderAdminAiSuggestions();
       els.adminEditor.hidden = true;
+      document.body.classList.remove("admin-editing");
     }
 
     let adminLoginResolve = null;
@@ -8348,7 +8612,7 @@
       openAuthorUploadModal();
     }
 
-    async function activateAdminMode(credential = "", section = "hub") {
+    async function activateAdminMode(credential = "", section = "postype") {
       if (document.body.classList.contains("admin-on")) {
         setAdminSection(section);
         return true;
@@ -8363,6 +8627,8 @@
       document.body.classList.add("admin-on");
       setAdminSection(section);
       await loadData();
+      setAdminView(state.posts.some((post) => !postFlag(post["관리자검수"])) ? "pending" : "all");
+      scrollTo(0, 0);
       return true;
     }
 
@@ -8657,7 +8923,7 @@
       if (event.origin !== window.location.origin || event.source !== window.parent) return;
       if (event.data?.type !== "hq-open-postype-admin") return;
       try {
-        const opened = await activateAdminMode(normalize(event.data.credential), "hub");
+        const opened = await activateAdminMode(normalize(event.data.credential), "postype");
         if (!opened) await toggleAdminMode();
       } catch (error) {
         alert(`포타 관리자 모드를 열지 못했습니다. ${normalize(error.message)}`);
@@ -8746,7 +9012,33 @@
       if (!button) return;
       setAdminSection(button.dataset.adminSection);
     });
-    els.adminBackButton.addEventListener("click", () => setAdminSection("hub"));
+    els.adminBackButton.addEventListener("click", toggleAdminMode);
+    document.querySelectorAll("[data-admin-tab]").forEach((tab) => tab.addEventListener("click", () => setAdminSection(tab.dataset.adminTab)));
+    document.querySelectorAll("[data-admin-view]").forEach((button) => button.addEventListener("click", () => setAdminView(button.dataset.adminView)));
+    document.querySelector("#adminBulkMore").addEventListener("click", (event) => {
+      const edit = document.querySelector("#adminBulkEdit");
+      edit.hidden = !edit.hidden;
+      event.currentTarget.setAttribute("aria-expanded", String(!edit.hidden));
+    });
+    document.addEventListener("click", (event) => {
+      const picker = document.querySelector("#adminBulkValuePicker");
+      if (picker.open && !picker.contains(event.target)) picker.open = false;
+    });
+    document.querySelector("#adminBulkClear").addEventListener("click", () => {
+      state.adminSelected.clear();
+      renderAdminList();
+    });
+    document.querySelectorAll("#statsPresets button").forEach((button) => button.addEventListener("click", () => {
+      els.postypeStatsFrom.value = kstDate(1 - Number(button.dataset.days));
+      els.postypeStatsTo.value = kstDate(0);
+      els.postypeStatsCalendar.hidden = true;
+      els.postypeStatsCalendarToggle.setAttribute("aria-expanded", "false");
+      updatePostypeStatsDateLabel();
+      loadPostypeStats(0);
+    }));
+    els.adminEditor.addEventListener("click", (event) => {
+      if (event.target === els.adminEditor && matchMedia("(min-width: 701px)").matches) closeAdminEditor();
+    });
     els.adminSectionClose.addEventListener("click", closeAdminSectionChoice);
     els.adminSectionModal.addEventListener("click", (event) => {
       if (event.target === els.adminSectionModal) closeAdminSectionChoice();
@@ -8929,7 +9221,7 @@
     setPostypeStatsSection("views");
     renderPostypeStats();
     renderPostypeSearchStats();
-    setAdminSection("hub");
+    setAdminSection("postype");
     resetAuthorSubmissionForm();
     trackStandalonePostypeTabView();
     loadData();

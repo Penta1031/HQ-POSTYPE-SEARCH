@@ -4225,32 +4225,37 @@
     body:not(.admin-on) .search::before { left: 13px; }
     body:not(.admin-on) .search input { font-size: 13.5px; }
     @supports (-webkit-touch-callout: none) { body:not(.admin-on) .search input { font-size: 16px; } }
-    .filter-heading { order: 1; display: inline-flex; align-items: center; gap: 5px; height: 34px; color: var(--text); font-size: 13px; font-weight: 700; }
-    .filter-heading svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
     body.admin-on .filter-heading { display: none; }
-    body:not(.admin-on) .filter-title, body:not(.admin-on) .filter-title:only-of-type {
-      order: 2; display: inline-flex; align-items: center; gap: 7px; width: auto; height: 34px; min-height: 34px; margin: 0 0 0 auto; padding: 0 2px 0 8px;
-      border: 0; background: transparent; color: var(--soft); font: inherit; white-space: nowrap;
+    body:not(.admin-on) .filter-panel { flex: 1 0 100%; min-width: 0; margin-top: 6px; overflow: hidden; border-radius: 12px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+    body:not(.admin-on) .filter-heading { display: flex; align-items: center; gap: 7px; width: 100%; height: 42px; padding: 0 14px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+    .filter-heading svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    .filter-heading strong { flex: none; font-weight: 700; }
+    .filter-summary { flex: 1; min-width: 0; margin-left: 4px; overflow: hidden; color: var(--muted); font-size: 12.5px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; visibility: hidden; }
+    .filter-panel.is-folded .filter-summary { visibility: visible; }
+    .filter-summary.has-value { color: var(--accent); font-weight: 700; }
+    .filter-chevron, body:not(.admin-on) .filter-title span { flex: none; box-sizing: border-box; width: 7px; height: 7px; margin: 4px 2px 0 0; border: solid var(--muted); border-width: 1.5px 0 0 1.5px; font-size: 0; transform: rotate(45deg); }
+    .filter-panel.is-folded .filter-chevron, body:not(.admin-on) .filters.collapsed .filter-title span { margin-top: -4px; transform: rotate(225deg); }
+    body:not(.admin-on) .filter-panel.is-folded .filter-panel-body { display: none; }
+    body:not(.admin-on) .filter-panel-body { padding: 0 14px 2px; }
+    body:not(.admin-on) #quickFilterMount { display: block; padding: 0; }
+    .quick-group { display: flex; align-items: center; gap: 2px; min-height: 40px; border-top: 1px solid var(--line); }
+    .quick-label { margin-right: auto; color: var(--muted); font-size: 13px; font-weight: 500; }
+    .quick-group button { min-height: 30px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text); font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .quick-group button:last-child { margin-right: -10px; }
+    .quick-group button:last-child[aria-pressed="true"] { margin-right: 0; }
+    .quick-group button:hover { background: var(--panel-2); }
+    .quick-group button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+    @media (min-width: 561px) {
+      .quick-label { flex: 0 0 76px; margin-right: 0; }
     }
-    body:not(.admin-on) .filter-title:hover { color: var(--text); }
-    body:not(.admin-on) .filter-title.has-value { color: var(--accent); }
-    body:not(.admin-on) .filter-title strong { color: inherit; font-size: 12.5px; font-weight: 600; }
-    body:not(.admin-on) .filter-title span { flex: none; width: 5px; height: 5px; margin: -3px 2px 0 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; font-size: 0; transform: rotate(45deg); }
-    body:not(.admin-on) .filters:not(.collapsed) .filter-title span { margin-top: 3px; transform: rotate(225deg); }
-    body:not(.admin-on) #quickFilterMount { order: 3; flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0 0 8px; border-bottom: 1px solid var(--line); }
-    .quick-group { display: flex; flex-direction: column; align-items: stretch; }
-    .quick-group + .quick-group { padding-left: 12px; border-left: 1px solid var(--line); }
-    .quick-label { padding: 2px 0 4px; color: var(--muted); font-size: 11.5px; font-weight: 600; }
-    .quick-group button { display: flex; align-items: center; gap: 7px; min-height: 32px; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; font-weight: 500; text-align: left; white-space: nowrap; cursor: pointer; }
-    .quick-group button::before { content: ""; flex: none; box-sizing: border-box; width: 13px; height: 13px; border: 1.5px solid var(--muted); border-radius: 50%; }
-    .quick-group button:hover::before { border-color: var(--text); }
-    .quick-group button[aria-pressed="true"] { color: var(--accent); font-weight: 700; }
-    .quick-group button[aria-pressed="true"]::before { border: 4px solid var(--accent); }
+    body:not(.admin-on) .filter-title, body:not(.admin-on) .filter-title:only-of-type { display: flex; justify-content: space-between; width: 100%; height: 40px; min-height: 40px; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
+    body:not(.admin-on) .filter-title strong { color: var(--muted); font-size: 13px; font-weight: 500; }
+    body:not(.admin-on) .filter-title.has-value strong { color: var(--accent); font-weight: 700; }
     body:not(.admin-on) .filter-reset { height: 34px; margin: 0; padding: 0 2px; border: 0; font-size: 12px; }
     body:not(.admin-on) .filter-reset[hidden] { display: none; }
 
 
-    body:not(.admin-on) #filterBody { order: 4; flex: 1 0 100%; margin: 0; padding: 4px 0 6px; border-bottom: 1px solid var(--line); }
+    body:not(.admin-on) #filterBody { margin: 0; padding: 0 0 8px; }
     body:not(.admin-on) #filterMount .filter-group { display: block; padding: 6px 0; }
     body:not(.admin-on) #filterMount .filter-group.is-hidden { display: none; }
     body:not(.admin-on) #filterMount .label { display: block; margin-bottom: 2px; font-size: 11.5px; }
@@ -4524,9 +4529,11 @@
         <label class="search">
           <input id="searchInput" type="search" placeholder="제목 · 작가 검색" aria-label="제목 · 작가 검색">
         </label>
-        <span class="filter-heading">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="2.5"></circle><circle cx="8" cy="17" r="2.5"></circle></svg>필터
-        </span>
+        <div class="filter-panel" id="filterPanel">
+        <button class="filter-heading" id="filterPanelToggle" type="button" aria-expanded="true" aria-controls="filterPanelBody">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="2.5"></circle><circle cx="8" cy="17" r="2.5"></circle></svg><strong>필터</strong><span class="filter-summary" id="filterSummary"></span><i class="filter-chevron" aria-hidden="true"></i>
+        </button>
+        <div class="filter-panel-body" id="filterPanelBody">
         <div id="quickFilterMount"></div>
         <button class="filter-title" id="filterToggle" type="button"><strong id="filterToggleLabel">장르·키워드</strong><span id="filterCaret">펼치기</span></button>
         <div id="filterBody">
@@ -4537,6 +4544,8 @@
                 <option value="bookmarked">북마크</option>
             </select>
           <div id="filterMount"></div>
+        </div>
+        </div>
         </div>
       </aside>
 
@@ -5021,6 +5030,9 @@
       filterMount: $("#filterMount"),
       quickFilterMount: $("#quickFilterMount"),
       filterToggleLabel: $("#filterToggleLabel"),
+      filterPanel: $("#filterPanel"),
+      filterPanelToggle: $("#filterPanelToggle"),
+      filterSummary: $("#filterSummary"),
       filterReset: $("#filterReset"),
       loadMore: $("#loadMoreButton"),
       themeToggle: $("#themeToggle"),
@@ -6277,7 +6289,17 @@
       const detail = count(true);
       els.filterToggleLabel.textContent = `장르·키워드${detail ? ` ${detail}` : ""}`;
       els.filterToggle.classList.toggle("has-value", detail > 0);
+      const picked = PUBLIC_FILTER_GROUPS.flatMap((group) => [...(state.active[group] || [])]
+        .map((value) => QUICK_FILTER_GROUPS.has(group) ? value : `#${value}`));
+      els.filterSummary.textContent = picked.join(" · ") || Object.values(QUICK_FILTER_LABELS).join(" · ");
+      els.filterSummary.classList.toggle("has-value", picked.length > 0);
       els.filterReset.hidden = !(detail || count(false) || normalize(state.query));
+    }
+
+    // 접어 두면 다음에 와도 접힌 채로 연다.
+    function setFilterPanelOpen(open) {
+      els.filterPanel.classList.toggle("is-folded", !open);
+      els.filterPanelToggle.setAttribute("aria-expanded", String(open));
     }
 
     function applyTheme(theme) {
@@ -8653,6 +8675,12 @@
       Object.keys(state.active).forEach((group) => delete state.active[group]);
       buildFilters();
       render();
+    });
+    try { setFilterPanelOpen(localStorage.getItem("hq-postype-filter-panel") !== "folded"); } catch (_) {}
+    els.filterPanelToggle.addEventListener("click", () => {
+      const open = els.filterPanel.classList.contains("is-folded");
+      setFilterPanelOpen(open);
+      try { localStorage.setItem("hq-postype-filter-panel", open ? "open" : "folded"); } catch (_) {}
     });
     els.filterToggle.addEventListener("click", () => {
       const filters = document.querySelector(".filters");

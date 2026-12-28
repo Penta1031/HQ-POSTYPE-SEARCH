@@ -1,6 +1,7 @@
 const allowedOrigins = new Set([
   "https://hq-postype-archive.vercel.app",
   "https://penta1031.github.io",
+  "https://test-archive.vercel.app",
   ...(Deno.env.get("ADMIN_ALLOWED_ORIGINS") || Deno.env.get("ADMIN_ALLOWED_ORIGIN") || "")
     .split(",")
     .map((origin) => origin.trim().replace(/^["']+|["']+$/g, "").replace(/\/+$/, ""))
@@ -223,7 +224,7 @@ function cleanFilterOptions(group: string, value: unknown) {
   if (!editableFilterGroups.has(group) || !Array.isArray(value)) return null;
   let options = [...new Set(value.map((item) => text(item)).filter((item) => item && item.length <= 40))].slice(0, 120);
   if (group === "장르") options = options.filter((item) => item.toUpperCase() !== "RPS");
-  return options;
+  return options.sort((a, b) => a.localeCompare(b, "ko"));
 }
 
 function cleanTagText(value: unknown, limit = 12) {
@@ -1094,7 +1095,7 @@ Deno.serve(async (request) => {
       if (!author || !flag(author.enabled)) return json({ ok: false, error: "사용할 수 없는 작가 계정입니다." }, 403);
 
       if (action === "author_list_own") {
-        const rows = await rest(`${encodeURIComponent(tableName)}?select=id,postype_post_id,title,author,published_date,link,is_paid,is_adult,category,genres,keywords,top_tags,bottom_tags,endings,is_series,series_name,series_volume,serialization_status,created_at,updated_at&deleted_at=is.null&order=published_date.desc.nullslast,title.asc&limit=2000`);
+      const rows = await rest(`${encodeURIComponent(tableName)}?select=id,postype_post_id,title,author,published_date,link,is_paid,is_adult,category,genres,keywords,top_tags,bottom_tags,endings,is_series,series_name,series_volume,serialization_status,created_at,updated_at&deleted_at=is.null&order=published_date.desc.nullslast,created_at.desc.nullslast,title.asc&limit=2000`);
         const ownRows = (Array.isArray(rows) ? rows : [])
           .filter((row) => archiveOwnedByAuthor(row as Record<string, unknown>, author))
           .map((row) => archivePostForAuthor(row as Record<string, unknown>));
@@ -1298,6 +1299,21 @@ Deno.serve(async (request) => {
 
     if (action === "create") {
       const row = postToRow(payload, action);
+      if (row.link) {
+        const existingRows = await rest(`${encodeURIComponent(tableName)}?select=id,deleted_at&link=eq.${encodeURIComponent(row.link)}&limit=1`);
+        const existing = Array.isArray(existingRows) && existingRows[0] ? existingRows[0] as Record<string, unknown> : null;
+        if (existing) {
+          if (existing.deleted_at) {
+            const restored = await rest(`${encodeURIComponent(tableName)}?id=eq.${encodeURIComponent(String(existing.id))}`, {
+              method: "PATCH",
+              body: JSON.stringify({ ...row, deleted_at: null }),
+            });
+            await syncCompletedSeriesStatus(row);
+            return json({ ok: true, rows: restored, restored: true });
+          }
+          return json({ ok: false, error: "이미 등록된 링크입니다. 기존 글을 수정해 주세요." }, 409);
+        }
+      }
       const rows = await rest(encodeURIComponent(tableName), {
         method: "POST",
         body: JSON.stringify(row),
@@ -1355,3 +1371,4 @@ Deno.serve(async (request) => {
     return json({ ok: false, error: error instanceof Error ? error.message : String(error) }, 500);
   }
 });
+

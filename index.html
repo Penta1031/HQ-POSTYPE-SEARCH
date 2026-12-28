@@ -5800,8 +5800,8 @@
       return normalize(post?.[koreanKey]) || normalize(post?.[legacyKey]);
     }
 
-    // 미리보기 주소에서 눌러본 것은 통계에 섞이지 않게 한다.
-    const IS_PREVIEW_HOST = /(^|\.)githack\.com$/.test(location.hostname);
+    // 미리보기와 테스트 주소에서 눌러본 것은 통계에 섞이지 않게 한다.
+    const IS_PREVIEW_HOST = /(^|\.)githack\.com$|^test-postype[\w-]*\.vercel\.app$/.test(location.hostname);
 
     async function insertViewEvent(row) {
       if (IS_PREVIEW_HOST || !hasSupabaseConfig()) return false;

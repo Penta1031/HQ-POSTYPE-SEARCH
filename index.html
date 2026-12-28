@@ -5801,7 +5801,7 @@
     }
 
     // 미리보기와 테스트 주소에서 눌러본 것은 통계에 섞이지 않게 한다.
-    const IS_PREVIEW_HOST = /(^|\.)githack\.com$|^test-postype[\w-]*\.vercel\.app$/.test(location.hostname);
+    const IS_PREVIEW_HOST = /(^|\.)githack\.com$|^test-archive[\w-]*\.vercel\.app$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 
     async function insertViewEvent(row) {
       if (IS_PREVIEW_HOST || !hasSupabaseConfig()) return false;
@@ -9224,6 +9224,9 @@
     setAdminSection("postype");
     resetAuthorSubmissionForm();
     trackStandalonePostypeTabView();
+    // 아카이브의 "포타에서 검색"처럼 ?q=검색어로 들어오면 바로 찾아 준다.
+    const linkedQuery = new URLSearchParams(location.search).get("q");
+    if (linkedQuery) els.search.value = state.query = linkedQuery.slice(0, 100);
     loadData();
   </script>
 </body>

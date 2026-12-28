@@ -9224,6 +9224,75 @@
     setAdminSection("postype");
     resetAuthorSubmissionForm();
     trackStandalonePostypeTabView();
+    // 뒤로가기: 열린 창과 관리자 화면을 아래에서 위 순서로 적어 두고, 위에 있는 것부터 하나씩 닫는다.
+    const backLayers = [
+      { el: document.body, open: () => document.body.classList.contains("admin-on"), close: toggleAdminMode },
+      { el: els.adminSectionTitle, open: () => document.body.classList.contains("admin-on") && state.adminSection !== "postype", close: () => setAdminSection("postype") },
+      { el: els.postypeStatsCalendar, close: () => els.postypeCalendarCancel.click() },
+      { el: document.querySelector("#adminBulkbar"), close: () => document.querySelector("#adminBulkClear").click() },
+      { el: els.adminEditor, close: closeAdminEditor, draft: () => new URLSearchParams(new FormData(els.adminForm)).toString() },
+      { el: els.randomPanel, close: () => { els.randomPanel.hidden = true; } },
+      { el: els.randomResult, close: closeRandomResult },
+      { el: els.seriesModal, close: closeSeriesModal },
+      { el: els.libraryModal, close: closeLibraryModal },
+      { el: els.authorUploadModal, close: closeAuthorUploadModal },
+      { el: els.noteModal, close: closeNoteModal, draft: () => normalize(els.noteText.value) },
+      { el: els.excerptModal, close: closeExcerptModal },
+      { el: els.accessChoiceModal, close: closeAccessChoice },
+      { el: els.adminLoginModal, close: () => closeAdminLogin() }
+    ];
+    const layerOpen = (layer) => layer.open ? layer.open() : !layer.el.hidden && (layer.el !== els.postypeStatsCalendar || state.adminSection === "stats" && document.body.classList.contains("admin-on"));
+    const historyDepth = () => Number(history.state?.hqDepth) || 0;
+    let historyTimer = 0;
+
+    function moveHistory(steps) {
+      history.go(steps);
+      historyTimer = setTimeout(() => { historyTimer = 0; }, 800);
+    }
+
+    function syncHistory() {
+      backLayers.forEach((layer) => {
+        if (!layer.draft) return;
+        const open = layerOpen(layer);
+        if (open && layer.saved === undefined) layer.saved = layer.draft();
+        if (!open) layer.saved = undefined;
+      });
+      if (historyTimer) return;
+      const count = backLayers.filter(layerOpen).length;
+      let depth = historyDepth();
+      if (count < depth) return moveHistory(count - depth);
+      if (count > depth) history.scrollRestoration = "manual";
+      while (depth < count) {
+        depth += 1;
+        history.pushState({ hqDepth: depth }, "");
+        history.scrollRestoration = "manual";
+      }
+    }
+
+    window.addEventListener("popstate", () => {
+      if (historyTimer) {
+        clearTimeout(historyTimer);
+        historyTimer = 0;
+      } else {
+        const depth = historyDepth();
+        let open = backLayers.filter(layerOpen);
+        while (open.length > depth) {
+          const top = open[open.length - 1];
+          if (top.draft && top.saved !== undefined && top.draft() !== top.saved
+            && !confirm("저장하지 않은 내용이 있어요. 닫을까요?")) break;
+          top.close();
+          const left = backLayers.filter(layerOpen);
+          if (left.length >= open.length) break;
+          open = left;
+        }
+      }
+      if (!historyDepth()) history.scrollRestoration = "auto";
+      syncHistory();
+    });
+    const layerObserver = new MutationObserver(syncHistory);
+    backLayers.forEach(({ el }) => layerObserver.observe(el, { attributes: true, attributeFilter: ["hidden", "class"], childList: el === els.adminSectionTitle }));
+    syncHistory();
+
     // 아카이브의 "포타에서 검색"처럼 ?q=검색어로 들어오면 바로 찾아 준다.
     const linkedQuery = new URLSearchParams(location.search).get("q");
     if (linkedQuery) els.search.value = state.query = linkedQuery.slice(0, 100);

@@ -4397,6 +4397,9 @@
     .admin-read:hover { color: var(--text); }
     .admin-publish { flex: none; min-width: 52px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
     .admin-publish:disabled { opacity: .55; }
+    .admin-remove { display: grid; place-items: center; flex: none; width: 36px; min-height: 44px; margin-right: -8px; padding: 0; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+    .admin-remove:hover { color: var(--accent); }
+    .admin-remove svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
     body.admin-on .empty { padding: 36px 0; border: 0; background: transparent; color: var(--muted); font-size: 13px; text-align: center; }
 
     body.admin-on .admin-bulkbar { position: fixed; right: 0; bottom: 0; left: 0; z-index: 40; display: block; margin: 0 auto; width: 100%; max-width: 780px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); border: 1px solid var(--line-2); border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--panel); box-shadow: 0 -6px 24px rgba(0, 0, 0, .25); }
@@ -4676,6 +4679,7 @@
           <div class="admin-bulk-visibility">
             <button class="button" id="adminBulkShow" type="button" disabled>공개</button>
             <button class="button" id="adminBulkHide" type="button" disabled>비공개</button>
+            <button class="button danger" id="adminBulkDelete" type="button" disabled>삭제</button>
           </div>
           <button class="button" id="adminBulkMore" type="button" aria-expanded="false" aria-controls="adminBulkEdit">더 바꾸기</button>
           <button class="admin-bulk-clear" id="adminBulkClear" type="button" aria-label="선택 풀기">×</button>
@@ -4690,7 +4694,6 @@
           <div class="admin-multiselect-options" id="adminBulkValueOptions"></div>
         </details>
         <button class="button primary admin-bulk-apply" id="adminBulkApply" type="button" disabled>이 값으로 바꾸기</button>
-        <button class="button danger admin-bulk-delete" id="adminBulkDelete" type="button" disabled>삭제</button>
         </div>
       </div>
       <div class="admin-editor" id="adminEditor" hidden>
@@ -7107,6 +7110,14 @@
           publish.addEventListener("click", () => publishPost(post, publish));
           row.appendChild(publish);
         }
+        const remove = document.createElement("button");
+        remove.className = "admin-remove";
+        remove.type = "button";
+        remove.title = "삭제";
+        remove.setAttribute("aria-label", `${normalize(post["제목"]) || "제목 없음"} 삭제`);
+        remove.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.500h6V7M6.500 7l.8 12.500h9.400L17.500 7M10 11v5M14 11v5"/></svg>`;
+        remove.addEventListener("click", () => deletePosts([post]));
+        row.appendChild(remove);
         els.adminList.appendChild(row);
       });
     }
@@ -8840,34 +8851,34 @@
       }
     }
 
-    async function bulkDeletePosts() {
-      const posts = selectedAdminPosts();
+    async function deletePosts(posts) {
       if (!posts.length) return;
-      if (!confirm(`선택한 ${posts.length}개 글을 정말 삭제할까요?`)) return;
+      const label = posts.length === 1 ? `‘${normalize(posts[0]["제목"]) || "제목 없음"}’ 글을` : `선택한 ${posts.length}개 글을`;
+      if (!confirm(`${label} 삭제할까요? 사이트에서도 바로 사라집니다.`)) return;
 
-      els.status.textContent = "선택한 글을 삭제하는 중입니다.";
+      els.status.textContent = "글을 삭제하는 중입니다.";
       try {
         if (!hasSupabaseConfig() && !CONFIG.ADMIN_API_URL) {
           const selectedRows = new Set(posts.map((post) => normalize(post._rowNumber)));
           const locals = localPosts().filter((post) => !selectedRows.has(normalize(post._rowNumber)));
           selectedRows.forEach((rowNumber) => locals.unshift({ _rowNumber: rowNumber, _deleted: true }));
           saveLocalPosts(locals);
-          state.posts = state.posts.filter((post) => !state.adminSelected.has(adminPostKey(post)));
-          state.adminSelected.clear();
+          state.posts = state.posts.filter((post) => !selectedRows.has(normalize(post._rowNumber)));
+          posts.forEach((post) => state.adminSelected.delete(adminPostKey(post)));
           render();
           showAdminResult(`${posts.length}개 글을 이 브라우저에서 삭제했습니다.`);
           return;
         }
         for (let index = 0; index < posts.length; index += 1) {
-          els.status.textContent = `선택한 글 삭제 중 ${index + 1}/${posts.length}`;
+          els.status.textContent = `글 삭제 중 ${index + 1}/${posts.length}`;
           await sendAdminAction("delete", adminPostRef(posts[index]));
         }
-        state.adminSelected.clear();
+        posts.forEach((post) => state.adminSelected.delete(adminPostKey(post)));
         await loadData();
-        showAdminResult(`${posts.length}개 글을 Supabase에서 삭제 처리했습니다.`);
+        showAdminResult(`${label} 삭제했습니다.`);
       } catch (error) {
-        showAdminResult(`일괄 삭제에 실패했습니다: ${error.message}`, "error");
-        alert(`일괄 삭제에 실패했습니다. ${error.message}`);
+        showAdminResult(`삭제에 실패했습니다: ${error.message}`, "error");
+        alert(`삭제에 실패했습니다. ${error.message}`);
       }
     }
 
@@ -8996,7 +9007,7 @@
     els.adminBulkApply.addEventListener("click", bulkUpdateFilters);
     els.adminBulkShow.addEventListener("click", () => bulkSetVisibility(true));
     els.adminBulkHide.addEventListener("click", () => bulkSetVisibility(false));
-    els.adminBulkDelete.addEventListener("click", bulkDeletePosts);
+    els.adminBulkDelete.addEventListener("click", () => deletePosts(selectedAdminPosts()));
     els.adminVocabularyGroup.addEventListener("change", renderAdminVocabulary);
     els.adminVocabularyAdd.addEventListener("click", addVocabularyOption);
     els.adminVocabularyInput.addEventListener("keydown", (event) => {

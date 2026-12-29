@@ -768,37 +768,53 @@ async function approveAuthorSubmission(id: string) {
   return { archiveId };
 }
 
-async function syncSeriesFilters(row: Record<string, unknown>, matchSeriesName = "") {
+function channelHandle(link: unknown) {
+  return text(link).match(/postype\.com\/(@[^/?#]+)/i)?.[1]?.toLowerCase() || "";
+}
+
+// Different authors can use the same series name, so a series is only the posts
+// that share the author name or the Postype channel.
+function sameSeriesOwner(row: Record<string, unknown>, owner: Record<string, unknown>) {
+  const handle = channelHandle(owner.link);
+  return Boolean(text(owner.author) && sameAuthorName(row.author, owner.author))
+    || Boolean(handle && channelHandle(row.link) === handle);
+}
+
+async function patchSeriesRows(seriesName: string, owner: Record<string, unknown>, patch: Record<string, unknown>) {
+  const rows = await rest(`${encodeURIComponent(tableName)}?select=id,author,link&series_name=eq.${encodeURIComponent(seriesName)}&deleted_at=is.null`);
+  const ids = (Array.isArray(rows) ? rows as Array<Record<string, unknown>> : [])
+    .filter((row) => sameSeriesOwner(row, owner))
+    .map((row) => cleanArchiveId(row.id))
+    .filter(Boolean);
+  if (!ids.length) return;
+  await rest(`${encodeURIComponent(tableName)}?id=in.(${ids.join(",")})`, { method: "PATCH", body: JSON.stringify(patch) });
+}
+
+async function syncSeriesFilters(row: Record<string, unknown>, matchSeriesName = "", owner = row) {
   const seriesName = text(row.series_name);
   const sourceSeriesName = text(matchSeriesName) || seriesName;
   if (!flag(row.is_series) || !seriesName || !sourceSeriesName) return;
-  await rest(`${encodeURIComponent(tableName)}?series_name=eq.${encodeURIComponent(sourceSeriesName)}&deleted_at=is.null`, {
-    method: "PATCH",
-    body: JSON.stringify({
-      author: text(row.author),
-      is_paid: flag(row.is_paid),
-      is_adult: flag(row.is_adult),
-      category: text(row.category),
-      genres: text(row.genres),
-      keywords: text(row.keywords),
-      top_tags: text(row.top_tags),
-      bottom_tags: text(row.bottom_tags),
-      endings: text(row.endings),
-      serialization_status: text(row.serialization_status),
-      series_name: seriesName,
-      series_columns_unified: true,
-      series_columns_unified_note: "수정값 기준으로 시리즈 공통 정보 자동 통일",
-    }),
+  await patchSeriesRows(sourceSeriesName, owner, {
+    author: text(row.author),
+    is_paid: flag(row.is_paid),
+    is_adult: flag(row.is_adult),
+    category: text(row.category),
+    genres: text(row.genres),
+    keywords: text(row.keywords),
+    top_tags: text(row.top_tags),
+    bottom_tags: text(row.bottom_tags),
+    endings: text(row.endings),
+    serialization_status: text(row.serialization_status),
+    series_name: seriesName,
+    series_columns_unified: true,
+    series_columns_unified_note: "수정값 기준으로 시리즈 공통 정보 자동 통일",
   });
 }
 
 async function syncCompletedSeriesStatus(row: Record<string, unknown>) {
   const seriesName = text(row.series_name);
   if (!flag(row.is_series) || !seriesName || text(row.serialization_status) !== "완결") return;
-  await rest(`${encodeURIComponent(tableName)}?series_name=eq.${encodeURIComponent(seriesName)}&deleted_at=is.null`, {
-    method: "PATCH",
-    body: JSON.stringify({ serialization_status: "완결" }),
-  });
+  await patchSeriesRows(seriesName, row, { serialization_status: "완결" });
 }
 
 function mergeSeriesField(rows: Array<Record<string, unknown>>, field: string, limit: number) {
@@ -1339,13 +1355,16 @@ Deno.serve(async (request) => {
 
     if (action === "update") {
       const row = postToRow(payload, action);
+      // The author may be the value being corrected, so match on the saved one.
+      const savedRows = await rest(`${filter}&select=author,link&limit=1`);
+      const saved = Array.isArray(savedRows) && savedRows[0] ? savedRows[0] as Record<string, unknown> : row;
       const rows = await rest(filter, {
         method: "PATCH",
         body: JSON.stringify(row),
       });
       await syncCompletedSeriesStatus(row);
       if (flag(payload._applyToSeries)) {
-        await syncSeriesFilters(row, text(payload._originalSeriesName));
+        await syncSeriesFilters(row, text(payload._originalSeriesName), saved);
       }
       return json({ ok: true, rows });
     }

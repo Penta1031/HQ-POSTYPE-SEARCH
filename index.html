@@ -4315,6 +4315,16 @@
       .random-toggle svg { transition: transform .25s ease-out; }
       .random-toggle:active svg { transform: rotate(90deg); }
     }
+    /* 이용 가이드 */
+    #guideModal .modal-close { min-width: 40px; min-height: 40px; margin: -8px -8px 0 0; }
+    .guide-rule { margin: 0; padding: 13px 14px; border-radius: 10px; background: var(--panel-2); color: var(--accent); font-size: 14.5px; line-height: 1.5; text-align: center; word-break: keep-all; }
+    .guide-list { display: grid; gap: 12px; margin: 16px 0 18px; }
+    .guide-list > div { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 10px; }
+    .guide-list dt { color: var(--text); font-size: 13px; font-weight: 700; line-height: 1.6; }
+    .guide-list dd { margin: 0; color: var(--soft); font-size: 13px; line-height: 1.6; word-break: keep-all; }
+    .guide-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .guide-actions .button { min-height: 44px; }
+    .guide-open { min-height: 40px; padding: 0; border: 0; border-top: 1px solid var(--line); width: 100%; background: transparent; color: var(--text); font: inherit; font-size: 12px; font-weight: 700; text-align: left; cursor: pointer; }
     /* 맨 아래 내용이 주사위에 가리지 않게 자리를 남긴다. */
     body:not(.admin-on) .shell { padding-bottom: 84px; }
 
@@ -4829,6 +4839,7 @@
                     </div>
                 </div>
             </details>
+      <button class="guide-open" id="guideOpen" type="button">이용 가이드</button>
       <p>작품의 권리는 원작자에게 있습니다. 글은 포스타입에서 읽어 주세요.</p>
     </footer>
   </main>
@@ -4846,6 +4857,26 @@
         <button class="button" id="randomReroll" type="button">다시 추천</button>
         <button class="button primary" id="randomOpen" type="button">작품 열기</button>
         <button class="button wide" id="randomCancel" type="button">닫기</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal" id="guideModal" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+      <div class="modal-head">
+        <h2 id="guideTitle">이용 가이드</h2>
+        <button class="modal-close" id="guideClose" type="button" aria-label="닫기">×</button>
+      </div>
+      <p class="guide-rule"><strong>좌우상대고정으로 아카이빙합니다.</strong></p>
+      <dl class="guide-list">
+        <div><dt>찾기</dt><dd>제목이나 작가로 검색하고, 필터에서 종류, 가격, 연령, 장르를 골라요.</dd></div>
+        <div><dt>시리즈</dt><dd>한 작품으로 묶여 있어요. 회차 목록을 누르면 전체 회차가 나와요.</dd></div>
+        <div><dt>기록</dt><dd>글마다 메모, 발췌, 북마크를 남길 수 있어요. 북마크와 읽은 글은 내 서재에 모여요. 이 브라우저에만 저장돼요.</dd></div>
+        <div><dt>랜덤</dt><dd>뭘 읽을지 고민되면 오른쪽 아래 주사위를 눌러 보세요.</dd></div>
+      </dl>
+      <div class="guide-actions">
+        <button class="button" id="guideSnooze" type="button">7일 동안 안 보기</button>
+        <button class="button primary" id="guideDone" type="button">확인</button>
       </div>
     </section>
   </div>
@@ -9235,6 +9266,30 @@
     setAdminSection("postype");
     resetAuthorSubmissionForm();
     trackStandalonePostypeTabView();
+    // 이용 가이드: 들어올 때마다 뜨고, "7일 동안 안 보기"를 누르면 그동안 쉰다. 새로고침이나 검색어 링크로 들어올 때는 띄우지 않는다.
+    const GUIDE_KEY = "hq-postype-guide-until";
+    const guideModal = document.querySelector("#guideModal");
+    const closeGuide = () => { guideModal.hidden = true; };
+    function openGuideOnVisit() {
+      let hiddenUntil = 0;
+      let seen = false;
+      try {
+        hiddenUntil = Number(localStorage.getItem(GUIDE_KEY)) || 0;
+        seen = sessionStorage.getItem(GUIDE_KEY) === "seen";
+        sessionStorage.setItem(GUIDE_KEY, "seen");
+      } catch (_) {}
+      if (!seen && Date.now() >= hiddenUntil && !new URLSearchParams(location.search).has("q")) guideModal.hidden = false;
+    }
+    document.querySelector("#guideOpen").addEventListener("click", () => { guideModal.hidden = false; });
+    document.querySelector("#guideClose").addEventListener("click", closeGuide);
+    document.querySelector("#guideDone").addEventListener("click", closeGuide);
+    document.querySelector("#guideSnooze").addEventListener("click", () => {
+      try { localStorage.setItem(GUIDE_KEY, String(Date.now() + 7 * 24 * 60 * 60 * 1000)); } catch (_) {}
+      closeGuide();
+    });
+    guideModal.addEventListener("click", (event) => { if (event.target === guideModal) closeGuide(); });
+    openGuideOnVisit();
+
     // 뒤로가기: 열린 창과 관리자 화면을 아래에서 위 순서로 적어 두고, 위에 있는 것부터 하나씩 닫는다.
     const backLayers = [
       { el: document.body, open: () => document.body.classList.contains("admin-on"), close: toggleAdminMode },
@@ -9249,6 +9304,7 @@
       { el: els.authorUploadModal, close: closeAuthorUploadModal },
       { el: els.noteModal, close: closeNoteModal, draft: () => normalize(els.noteText.value) },
       { el: els.excerptModal, close: closeExcerptModal },
+      { el: guideModal, close: closeGuide },
       { el: els.accessChoiceModal, close: closeAccessChoice },
       { el: els.adminLoginModal, close: () => closeAdminLogin() }
     ];

@@ -4429,7 +4429,15 @@
     body.admin-on .admin-multiselect summary { min-height: 38px; border: 0; background: transparent; color: var(--text); font-size: 13.5px; font-weight: 500; }
     body.admin-on .admin-multiselect-options { border-color: var(--line); background: var(--panel); color: var(--text); }
     body.admin-on .admin-multiselect-options label { color: var(--text); font-size: 13px; font-weight: 500; }
+    body.admin-on .admin-multiselect summary::after { color: var(--muted); }
+    body.admin-on .admin-multiselect-option { border-color: var(--line); background: var(--panel-2); color: var(--text); }
+    body.admin-on .admin-multiselect-option:has(input:checked) { border-color: var(--accent); }
+    body.admin-on .admin-multiselect-clear { border-color: var(--line-2); background: var(--panel); color: var(--soft); }
     body.admin-on .admin-tag-limit-note { color: var(--muted); font-size: 11.5px; }
+    /* 작가 업로드 창: 밝은 화면에서 옛 어두운 칸이 남지 않게 한다. */
+    html[data-theme="light"] #authorUploadModal :is(.author-issued-key, .author-submission-card, .author-verification, .author-verification-code, .admin-multiselect-option) { border-color: var(--line); background: var(--panel-2); color: var(--text); }
+    html[data-theme="light"] #authorUploadModal .admin-multiselect-clear { border-color: var(--line-2); background: var(--panel); color: var(--soft); }
+    html[data-theme="light"] #authorUploadModal :is(.author-suggest-toggle, .author-suggest-toggle span, .author-submission-meta) { color: var(--muted); }
 
     /* 수정 창 */
     body.admin-editing { overflow: hidden; }
